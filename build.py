@@ -51,16 +51,49 @@ def subscribe_widget(dark=True):
     return ('<div class="subscribe-fallback"><a class="btn btn-dark" href="/subscribe">Subscribe free</a></div>')
 
 
+NAV = [('/', 'Home', 'home'), ('/archive', 'Archive', 'archive'), ('/in-depth', 'In Depth', 'in-depth'),
+       ('/authors', 'Authors', 'authors'), ('/work-with-us', 'Work with us', 'work')]
+
+
+def header_html(active=None):
+    links = ''.join(f'<a href="{h}"' + (' aria-current="page"' if k == active else '') + f'>{l}</a>' for h, l, k in NAV)
+    return f'''<header class="site-head">
+  <div class="row1">
+    <a class="wordmark" href="/">{esc(site['name'])}</a>
+    <div class="right"><a class="head-sub" href="/subscribe">Subscribe</a></div>
+  </div>
+  <nav class="site-nav" aria-label="Main">{links}</nav>
+</header>'''
+
+
+def footer_html():
+    return f'''<footer class="site-foot">
+  <div class="in">
+    <div>
+      <p class="brand">{esc(site['name'])}</p>
+      <p>{esc(site['tagline'])}</p>
+    </div>
+    <form class="search" action="/search" method="get" role="search">
+      <input type="search" name="q" placeholder="Search the editions" aria-label="Search the editions">
+      <button type="submit">Search</button>
+    </form>
+    <nav aria-label="Footer">
+      <a href="/">Home</a><a href="/archive">Archive</a><a href="/in-depth">In Depth</a><a href="/authors">Authors</a>
+      <a href="/work-with-us">Work with us</a><a href="/subscribe">Subscribe</a>
+      <a href="mailto:{site['email']}">{site['email']}</a>
+      <a href="{site['linkedin']}" rel="noopener" target="_blank">LinkedIn</a>
+      <a href="{site['youtube']}" rel="noopener" target="_blank">YouTube</a>
+    </nav>
+    <p class="copy">© {datetime.now().year} {esc(site['name'])}</p>
+  </div>
+</footer>'''
+
+
 def page(title, body, *, path, description=None, image=None, og_type='website', active=None, extra_head=''):
     description = description or site['tagline']
     image = image or '/brand/share.jpg'
     full_title = f"{title} | {site['name']}" if title != site['name'] else site['name']
     canon = URL + (path if path != '/' else '/')
-
-    def nav(href, label, key, cls=''):
-        cur = ' aria-current="page"' if active == key else ''
-        c = f' class="{cls}"' if cls else ''
-        return f'<a href="{href}"{c}{cur}>{label}</a>'
 
     return f'''<!doctype html>
 <html lang="en">
@@ -88,41 +121,16 @@ def page(title, body, *, path, description=None, image=None, og_type='website', 
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/chrome.css">
 {extra_head}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-head">
-  <div class="row1">
-    <a class="wordmark" href="/">{esc(site['name'])}</a>
-    <div class="right"><a class="btn btn-dark" href="/subscribe">Subscribe</a></div>
-  </div>
-  <nav class="site-nav" aria-label="Main">
-    {nav('/archive', 'Archive', 'archive')}
-    {nav('/in-depth', 'In Depth', 'in-depth', 'indepth')}
-    {nav('/authors', 'Authors', 'authors')}
-    {nav('/work-with-us', 'Work with us', 'work')}
-  </nav>
-</header>
+{header_html(active)}
 <div id="main">
 {body}
 </div>
-<footer class="site-foot">
-  <div class="in">
-    <div>
-      <p class="brand">{esc(site['name'])}</p>
-      <p style="margin:0">{esc(site['tagline'])}</p>
-    </div>
-    <nav aria-label="Footer">
-      <a href="/archive">Archive</a><a href="/in-depth">In Depth</a><a href="/authors">Authors</a>
-      <a href="/work-with-us">Work with us</a><a href="/subscribe">Subscribe</a>
-      <a href="mailto:{site['email']}">{site['email']}</a>
-      <a href="{site['linkedin']}" rel="noopener" target="_blank">LinkedIn</a>
-      <a href="{site['youtube']}" rel="noopener" target="_blank">YouTube</a>
-    </nav>
-    <p style="margin:0;width:100%">© {datetime.now().year} {esc(site['name'])}</p>
-  </div>
-</footer>
+{footer_html()}
 </body>
 </html>
 '''
@@ -226,7 +234,7 @@ document.querySelectorAll('.chip').forEach(function(c){{c.addEventListener('clic
   document.querySelectorAll('#cards .card').forEach(function(k){{k.hidden=!(t==='all'||(' '+k.dataset.topics+' ').indexOf(' '+t+' ')>-1);}});
 }});}});
 </script>'''
-    write('index.html', page(site['name'], body, path='/'))
+    write('index.html', page(site['name'], body, path='/', active='home'))
 
 
 # ---------- edition pages ----------
@@ -261,7 +269,7 @@ def edition_pages():
   {nav}
 </article>'''
         write(f'p/{e["slug"]}.html', page(e['title'], body, path=f'/p/{e["slug"]}', description=e['subtitle'],
-                                         image=f'/covers/{e["slug"]}.jpg', og_type='article',
+                                         image=f'/covers/{e["slug"]}.jpg', og_type='article', active='archive',
                                          extra_head=f'<script type="application/ld+json">{ld}</script>'))
 
 
@@ -355,7 +363,7 @@ def feeds():
 {''.join(items)}
 </channel></rss>
 ''')
-    urls = ['/', '/archive', '/in-depth', '/authors', '/work-with-us', '/subscribe'] + \
+    urls = ['/', '/archive', '/in-depth', '/authors', '/work-with-us', '/subscribe', '/search'] + \
            [f'/p/{e["slug"]}' for e in editions] + [f'/in-depth/{p["slug"]}' for p in pieces]
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
           ''.join(f'<url><loc>{URL}{u}</loc></url>\n' for u in urls) + '</urlset>\n')
@@ -363,19 +371,67 @@ def feeds():
 
 
 def work_with_us():
+    """The consulting page has its own design; give it the same header and footer as the rest of the site."""
     src = os.path.join(C, 'work-with-us.html')
-    if os.path.exists(src):
-        h = open(src).read()
-        if site.get('beehiiv_form_id'):
-            pass
-        write('work-with-us.html', h)
+    if not os.path.exists(src):
+        return
+    h = open(src).read()
+    hs = h.index('<header class="nav">'); he = h.index('</header>', hs) + len('</header>')
+    h = h[:hs] + header_html('work') + h[he:]
+    fs = h.index('<footer>'); fe = h.index('</footer>', fs) + len('</footer>')
+    old_footer = h[fs:fe]
+    credits = re.search(r'<div class="credits">(.*?)</div>', old_footer, re.S)
+    credit_html = (f'<div style="max-width:1160px;margin:0 auto;padding:18px 24px 0;font-size:12px;color:#7A837E">'
+                   f'{credits.group(1)}</div>') if credits else ''
+    h = h[:fs] + credit_html + footer_html() + h[fe:]
+    h = h.replace('</head>', '<link rel="stylesheet" href="/chrome.css">\n</head>', 1)
+    write('work-with-us.html', h)
+
+
+def search_page():
+    def plain(s):
+        s = re.sub(r'<[^>]+>', ' ', s)
+        return re.sub(r'\s+', ' ', html.unescape(s)).strip()
+    idx = [{'u': f'/p/{e["slug"]}', 't': e['title'], 's': e['subtitle'], 'd': nice_date(e['date']), 'k': 'Edition',
+            'x': plain(body_of('editions', e['slug']))} for e in editions]
+    idx += [{'u': f'/in-depth/{p["slug"]}', 't': p['title'], 's': p['dek'], 'd': nice_date(p['date']), 'k': 'In Depth',
+             'x': plain(body_of('in-depth', p['slug']))} for p in pieces]
+    write('search-index.json', json.dumps(idx, ensure_ascii=False))
+    body = r'''<main class="page wrap"><header class="page-head"><h1>Search</h1>
+<p>Search every edition and In Depth piece.</p></header>
+<form class="search-big" action="/search" method="get" role="search"><input type="search" name="q" id="q" placeholder="For example: IMF, vanilla, Jirama, ariary" aria-label="Search"><button type="submit">Search</button></form>
+<p id="search-count" aria-live="polite"></p>
+<ul class="list" id="results"></ul></main>
+<script>
+(function(){
+  var q=(new URLSearchParams(location.search).get('q')||'').trim(), box=document.getElementById('q');
+  box.value=q; if(!q){box.focus();return;}
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  var words=q.toLowerCase().split(/\s+/).filter(Boolean);
+  fetch('/search-index.json').then(function(r){return r.json();}).then(function(items){
+    var hits=items.map(function(it){
+      var hay=(it.t+' '+it.s+' '+it.x).toLowerCase(), score=0;
+      for(var i=0;i<words.length;i++){var n=hay.split(words[i]).length-1; if(!n) return null; score+=n+(it.t.toLowerCase().indexOf(words[i])>-1?20:0);}
+      var low=it.x.toLowerCase(), at=low.indexOf(words[0]), from=Math.max(0,at-90);
+      var snip=(from>0?'… ':'')+it.x.slice(from,from+240)+' …';
+      return {it:it,score:score,snip:snip};
+    }).filter(Boolean).sort(function(a,b){return b.score-a.score;});
+    document.getElementById('search-count').textContent=hits.length?(hits.length+(hits.length>1?' results':' result')+' for “'+q+'”'):'No results for “'+q+'”. Try another word.';
+    var re=new RegExp('('+words.map(function(w){return w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}).join('|')+')','gi');
+    document.getElementById('results').innerHTML=hits.map(function(h){
+      return '<li class="result"><a href="'+h.it.u+'" style="grid-template-columns:1fr"><div><div class="d">'+h.it.k+' · '+h.it.d+'</div><div class="t">'+esc(h.it.t)+'</div><div class="s">'+esc(h.snip).replace(re,'<mark>$1</mark>')+'</div></div></a></li>';
+    }).join('');
+  });
+})();
+</script>'''
+    write('search.html', page('Search', body, path='/search'))
 
 
 if __name__ == '__main__':
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
     shutil.copytree(os.path.join(ROOT, 'static'), OUT)
-    home(); edition_pages(); indepth_pages(); other_pages(); feeds(); work_with_us()
+    home(); edition_pages(); indepth_pages(); other_pages(); feeds(); work_with_us(); search_page()
     write('CNAME', 'www.madagascarbriefing.com\n')
     write('.nojekyll', '')
     print(f'Built {len(editions)} editions and {len(pieces)} In Depth pieces into public/')

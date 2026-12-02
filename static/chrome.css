@@ -1,0 +1,30 @@
+/* Shared header and footer, used by every page (including Work with us). */
+.site-head,.site-foot{--c-ink:#141A16;--c-muted:#6B6455;--c-line:#E4DED0;--c-green:#1E2B22;--c-forest:#023C2D;--c-cream:#F3EEE3;--c-gold:#B8913A;--c-gold-dark:#8A6A1F;font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.5;box-sizing:border-box}
+.site-head *,.site-foot *{box-sizing:border-box;margin:0;padding:0}
+.site-head{border-bottom:1px solid var(--c-line);background:#fff}
+.site-head .row1{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:16px 24px;max-width:1160px;margin:0 auto}
+.site-head .wordmark{grid-column:2;font-family:'EB Garamond',Georgia,serif;font-weight:700;font-size:30px;line-height:1.1;text-decoration:none;color:var(--c-ink);white-space:nowrap}
+.site-head .right{grid-column:3;display:flex;justify-content:flex-end}
+.site-head .head-sub{display:inline-flex;align-items:center;font:600 15px/1 'Inter',system-ui,sans-serif;padding:11px 18px;border-radius:8px;text-decoration:none;background:var(--c-green);color:var(--c-cream)}
+.site-head .head-sub:hover{background:var(--c-forest);color:#fff}
+.site-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 28px;padding:0 16px 14px;font-size:15px;font-weight:500}
+.site-nav a{text-decoration:none;color:var(--c-ink);padding:4px 0;border-bottom:2px solid transparent}
+.site-nav a:hover{color:var(--c-gold-dark)}
+.site-nav a[aria-current="page"]{color:var(--c-gold-dark);border-bottom-color:var(--c-gold)}
+@media (max-width:640px){
+  .site-head .row1{grid-template-columns:1fr auto;padding:12px 16px}
+  .site-head .wordmark{grid-column:1;font-size:23px}
+  .site-head .right{grid-column:2}
+  .site-head .head-sub{padding:9px 12px;font-size:14px}
+  .site-nav{gap:4px 18px;font-size:14px;justify-content:flex-start;padding:0 16px 10px}
+}
+footer.site-foot{border-top:1px solid var(--c-line);background:#fff;padding:0;margin:0}
+.site-foot .in{max-width:1160px;margin:0 auto;padding:32px 24px;display:flex;flex-wrap:wrap;gap:20px 40px;justify-content:space-between;font-size:14px;color:var(--c-muted)}
+.site-foot .brand{font-family:'EB Garamond',Georgia,serif;font-size:22px;font-weight:600;color:var(--c-ink);margin:0 0 4px}
+.site-foot nav{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.site-foot a{color:var(--c-muted);text-decoration:none}
+.site-foot a:hover{color:var(--c-ink)}
+.site-foot .search{display:flex;width:100%;max-width:420px;border:1px solid var(--c-line);border-radius:8px;overflow:hidden;background:#fff}
+.site-foot .search input{flex:1;min-width:0;border:0;padding:10px 12px;font:15px 'Inter',system-ui,sans-serif;color:var(--c-ink);outline:none}
+.site-foot .search button{border:0;background:var(--c-green);color:var(--c-cream);font:600 14px 'Inter',system-ui,sans-serif;padding:0 16px;cursor:pointer}
+.site-foot .copy{width:100%}

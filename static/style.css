@@ -57,7 +57,7 @@ img{max-width:100%;height:auto;display:block}
 /* section labels */
 .kicker{margin:0;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .section-title{margin:0;font-family:var(--serif);font-size:32px;font-weight:600;line-height:1.15}
-main.home{padding:52px 0 72px}
+main.home{padding:52px 24px 72px}
 main.home>section{margin-bottom:64px}
 
 /* this week */
@@ -103,7 +103,7 @@ main.home>section{margin-bottom:64px}
 .card[hidden]{display:none}
 
 /* archive list */
-.page{padding:48px 0 72px}
+.page{padding:48px 24px 72px}
 .page-head{max-width:760px;margin:0 0 36px}
 .page-head h1{margin:0 0 8px;font-family:var(--serif);font-size:44px;font-weight:600;line-height:1.1}
 .page-head p{margin:0;font-size:18px;color:var(--muted)}

@@ -119,7 +119,6 @@ def page(title, body, *, path, description=None, image=None, og_type='website', 
       <a href="mailto:{site['email']}">{site['email']}</a>
       <a href="{site['linkedin']}" rel="noopener" target="_blank">LinkedIn</a>
       <a href="{site['youtube']}" rel="noopener" target="_blank">YouTube</a>
-      <a href="/feed.xml">RSS</a>
     </nav>
     <p style="margin:0;width:100%">© {datetime.now().year} {esc(site['name'])}</p>
   </div>

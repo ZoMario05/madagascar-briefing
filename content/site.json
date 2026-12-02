@@ -1,0 +1,24 @@
+{
+  "name": "Madagascar Briefing",
+  "url": "https://www.madagascarbriefing.com",
+  "tagline": "A weekly briefing on Madagascar's economy, policy and markets.",
+  "email": "contact@madagascarbriefing.com",
+  "linkedin": "https://www.linkedin.com/company/madagascar-briefing",
+  "youtube": "https://www.youtube.com/@MadagascarBriefing",
+  "beehiiv_form_url": "",
+  "topics": {
+    "macro": "Macro & policy",
+    "politics": "Politics & power",
+    "energy": "Energy",
+    "currency-trade": "Currency & trade",
+    "commodities": "Commodities"
+  },
+  "authors": [
+    {
+      "name": "ZO Mario",
+      "photo": "/brand/author-zo-mario.jpg",
+      "bio": "Founder of Madagascar Briefing. Independent analyst of the island's economy, public policy, and business environment.",
+      "linkedin": "https://www.linkedin.com/in/zo-mario"
+    }
+  ]
+}

@@ -1,0 +1,381 @@
+"""Build the Madagascar Briefing website into ./public.
+
+Content lives in ./content:
+  site.json            site settings (tagline, links, beehiiv subscribe form)
+  editions.json        list of weekly editions (newest first)
+  editions/<slug>.html body of each edition
+  in-depth.json        list of In Depth pieces (newest first)
+  in-depth/<slug>.html body of each piece
+Static files in ./static are copied as they are.
+
+Run:  python3 build.py
+"""
+import json, os, shutil, re, html
+from datetime import date, datetime, timezone
+from email.utils import format_datetime
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+C = os.path.join(ROOT, 'content')
+OUT = os.path.join(ROOT, 'public')
+
+site = json.load(open(os.path.join(C, 'site.json')))
+editions = json.load(open(os.path.join(C, 'editions.json')))
+pieces = json.load(open(os.path.join(C, 'in-depth.json')))
+editions.sort(key=lambda e: e['date'], reverse=True)
+pieces.sort(key=lambda p: p['date'], reverse=True)
+URL = site['url']
+esc = html.escape
+
+
+def nice_date(d):
+    d = date.fromisoformat(d)
+    return f"{d.day} {d.strftime('%B %Y')}"
+
+
+def short_date(d):
+    d = date.fromisoformat(d)
+    return f"{d.day} {d.strftime('%b %Y')}"
+
+
+def body_of(kind, slug):
+    return open(os.path.join(C, kind, slug + '.html')).read()
+
+
+def subscribe_widget(dark=True):
+    form = site.get('beehiiv_form_url')
+    if form:
+        return (f'<div class="subscribe-embed"><iframe src="{esc(form)}" title="Subscribe to Madagascar Briefing" '
+                f'loading="lazy" scrolling="no"></iframe></div>')
+    # fallback while no embedded form is set: send people to the subscribe page
+    return ('<div class="subscribe-fallback"><a class="btn btn-dark" href="/subscribe">Subscribe free</a></div>')
+
+
+def page(title, body, *, path, description=None, image=None, og_type='website', active=None, extra_head=''):
+    description = description or site['tagline']
+    image = image or '/brand/share.jpg'
+    full_title = f"{title} | {site['name']}" if title != site['name'] else site['name']
+    canon = URL + (path if path != '/' else '/')
+
+    def nav(href, label, key, cls=''):
+        cur = ' aria-current="page"' if active == key else ''
+        c = f' class="{cls}"' if cls else ''
+        return f'<a href="{href}"{c}{cur}>{label}</a>'
+
+    return f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(full_title)}</title>
+<meta name="description" content="{esc(description)}">
+<link rel="canonical" href="{canon}">
+<meta property="og:site_name" content="{esc(site['name'])}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(description)}">
+<meta property="og:type" content="{og_type}">
+<meta property="og:url" content="{canon}">
+<meta property="og:image" content="{URL}{image}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(description)}">
+<meta name="twitter:image" content="{URL}{image}">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/icon-32.png">
+<link rel="apple-touch-icon" href="/brand/icon-180.png">
+<meta name="theme-color" content="#1E2B22">
+<link rel="alternate" type="application/rss+xml" title="{esc(site['name'])}" href="/feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+{extra_head}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="row1">
+    <a class="wordmark" href="/">{esc(site['name'])}</a>
+    <div class="right"><a class="btn btn-dark" href="/subscribe">Subscribe</a></div>
+  </div>
+  <nav class="site-nav" aria-label="Main">
+    {nav('/archive', 'Archive', 'archive')}
+    {nav('/in-depth', 'In Depth', 'in-depth', 'indepth')}
+    {nav('/authors', 'Authors', 'authors')}
+    {nav('/work-with-us', 'Work with us', 'work')}
+  </nav>
+</header>
+<div id="main">
+{body}
+</div>
+<footer class="site-foot">
+  <div class="in">
+    <div>
+      <p class="brand">{esc(site['name'])}</p>
+      <p style="margin:0">{esc(site['tagline'])}</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/archive">Archive</a><a href="/in-depth">In Depth</a><a href="/authors">Authors</a>
+      <a href="/work-with-us">Work with us</a><a href="/subscribe">Subscribe</a>
+      <a href="mailto:{site['email']}">{site['email']}</a>
+      <a href="{site['linkedin']}" rel="noopener" target="_blank">LinkedIn</a>
+      <a href="{site['youtube']}" rel="noopener" target="_blank">YouTube</a>
+      <a href="/feed.xml">RSS</a>
+    </nav>
+    <p style="margin:0;width:100%">© {datetime.now().year} {esc(site['name'])}</p>
+  </div>
+</footer>
+</body>
+</html>
+'''
+
+
+def write(rel, text):
+    p = os.path.join(OUT, rel)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, 'w').write(text)
+
+
+def card(e):
+    tp = ' '.join(e.get('topics', []))
+    return (f'<a class="card" href="/p/{e["slug"]}" data-topics="{tp}">'
+            f'<img src="/covers/{e["slug"]}.jpg" alt="" loading="lazy" width="1200" height="630">'
+            f'<span class="t">{esc(e["title"])}</span><span class="d">{short_date(e["date"])}</span></a>')
+
+
+def piece_photo(p):
+    return p.get('photo') or f'/covers/{p.get("edition", "")}.jpg'
+
+
+# ---------- home ----------
+def home():
+    latest, rest = editions[0], editions[1:]
+    chips = '<button class="chip" type="button" data-topic="all" aria-pressed="true">All</button>' + ''.join(
+        f'<button class="chip" type="button" data-topic="{k}" aria-pressed="false">{esc(v)}</button>'
+        for k, v in site['topics'].items())
+    indepth = ''
+    if pieces:
+        data = json.dumps([{'href': f'/in-depth/{p["slug"]}', 'title': p['title'], 'dek': p['dek'],
+                            'topic': site['topics'].get(p['topic'], p['topic']), 'time': f'{p.get("minutes", 8)} min',
+                            'photo': piece_photo(p)} for p in pieces[:6]])
+        indepth = f'''
+<section class="indepth-block" aria-labelledby="id-h">
+  <div class="head">
+    <div><p class="kicker">In Depth</p><h2 class="section-title" id="id-h">The story behind the week</h2></div>
+    <div class="id-controls"><button class="pill" type="button" id="id-play">Pause</button><a class="readlink" href="/in-depth">All In Depth pieces →</a></div>
+  </div>
+  <div class="id-grid">
+    <a class="id-main" id="id-main" href="#"><div class="over"><span class="id-topic" id="id-topic"></span><span class="t" id="id-title"></span><span class="d" id="id-dek"></span></div></a>
+    <div class="id-side" id="id-side"></div>
+  </div>
+</section>
+<script>
+(function(){{
+  var P={data}, i=0, playing=P.length>1, t;
+  var main=document.getElementById('id-main'), side=document.getElementById('id-side'), btn=document.getElementById('id-play');
+  if(P.length<2) btn.style.display='none';
+  function show(){{
+    var p=P[i]; main.href=p.href; main.style.backgroundImage='url('+p.photo+')';
+    document.getElementById('id-topic').textContent=p.topic+' · '+p.time;
+    document.getElementById('id-title').textContent=p.title;
+    document.getElementById('id-dek').textContent=p.dek;
+    side.innerHTML='';
+    for(var k=1;k<=Math.min(3,P.length-1);k++){{
+      (function(j){{
+        var b=document.createElement('button'); b.type='button';
+        b.innerHTML='<span class="tp"></span><span class="tt"></span>';
+        b.firstChild.textContent=P[j].topic+' · '+P[j].time; b.lastChild.textContent=P[j].title;
+        b.onclick=function(){{i=j;show();restart();}}; side.appendChild(b);
+      }})((i+k)%P.length);
+    }}
+  }}
+  function restart(){{clearInterval(t); if(playing) t=setInterval(function(){{i=(i+1)%P.length;show();}},6000);}}
+  btn.onclick=function(){{playing=!playing; btn.textContent=playing?'Pause':'Play'; restart();}};
+  show(); restart();
+}})();
+</script>'''
+    body = f'''
+<section class="band-hero">
+  <div class="wrap">
+    <div class="intro"><h1>{esc(site['name'])}</h1><p>{esc(site['tagline'])}</p></div>
+    <div class="sub">{subscribe_widget()}</div>
+  </div>
+</section>
+<main class="home wrap">
+<section aria-labelledby="tw-h">
+  <p class="kicker" id="tw-h">This week</p>
+  <div class="featured">
+    <a class="cover" href="/p/{latest['slug']}"><img src="/covers/{latest['slug']}.jpg" alt="{esc(latest['title'])}" width="1200" height="630"></a>
+    <div>
+      <p class="meta">{nice_date(latest['date'])}</p>
+      <h2><a href="/p/{latest['slug']}">{esc(latest['title'])}</a></h2>
+      <p class="dek">{esc(latest['subtitle'])}</p>
+      <a class="readlink" href="/p/{latest['slug']}">Read this week's edition →</a>
+    </div>
+  </div>
+</section>
+{indepth}
+<section aria-labelledby="pe-h">
+  <div class="grid-head"><h2 class="section-title" id="pe-h">Past editions</h2><div class="chips" role="group" aria-label="Filter by topic">{chips}</div></div>
+  <div class="cards" id="cards">{''.join(card(e) for e in rest)}</div>
+  <p style="margin-top:28px"><a class="readlink" href="/archive">All editions →</a></p>
+</section>
+</main>
+<script>
+document.querySelectorAll('.chip').forEach(function(c){{c.addEventListener('click',function(){{
+  var t=c.dataset.topic;
+  document.querySelectorAll('.chip').forEach(function(x){{x.setAttribute('aria-pressed',x===c?'true':'false');}});
+  document.querySelectorAll('#cards .card').forEach(function(k){{k.hidden=!(t==='all'||(' '+k.dataset.topics+' ').indexOf(' '+t+' ')>-1);}});
+}});}});
+</script>'''
+    write('index.html', page(site['name'], body, path='/'))
+
+
+# ---------- edition pages ----------
+def edition_pages():
+    for i, e in enumerate(editions):
+        newer = editions[i - 1] if i > 0 else None
+        older = editions[i + 1] if i + 1 < len(editions) else None
+        nav = '<nav class="post-nav" aria-label="More editions">'
+        nav += (f'<a href="/p/{older["slug"]}">← Older<span class="t">{esc(older["title"])}</span></a>' if older else '<span></span>')
+        nav += (f'<a class="next" href="/p/{newer["slug"]}">Newer →<span class="t">{esc(newer["title"])}</span></a>' if newer else '<span></span>')
+        nav += '</nav>'
+        author = e.get('author', 'ZO Mario')
+        ld = json.dumps({"@context": "https://schema.org", "@type": "NewsArticle", "headline": e['title'],
+                         "description": e['subtitle'], "datePublished": e['date'],
+                         "image": [f"{URL}/covers/{e['slug']}.jpg"],
+                         "author": [{"@type": "Person", "name": author, "url": f"{URL}/authors"}],
+                         "publisher": {"@type": "Organization", "name": site['name'],
+                                       "logo": {"@type": "ImageObject", "url": f"{URL}/brand/icon-512.png"}},
+                         "mainEntityOfPage": f"{URL}/p/{e['slug']}"}, ensure_ascii=False)
+        body = f'''
+<article class="post">
+  <header class="post-head">
+    <h1>{esc(e['title'])}</h1>
+    <p class="dek">{esc(e['subtitle'])}</p>
+    <p class="byline">{esc(author)} · {nice_date(e['date'])}</p>
+  </header>
+  <figure class="post-cover"><img src="/covers/{e['slug']}.jpg" alt="" width="1200" height="630"></figure>
+  <div class="body">
+{body_of('editions', e['slug'])}
+  </div>
+  <aside class="sub-box"><h2>Get it every Saturday</h2><p>{esc(site['tagline'])} Free, by email.</p>{subscribe_widget()}</aside>
+  {nav}
+</article>'''
+        write(f'p/{e["slug"]}.html', page(e['title'], body, path=f'/p/{e["slug"]}', description=e['subtitle'],
+                                         image=f'/covers/{e["slug"]}.jpg', og_type='article',
+                                         extra_head=f'<script type="application/ld+json">{ld}</script>'))
+
+
+# ---------- in depth ----------
+def indepth_pages():
+    items = ''.join(
+        f'<li><a href="/in-depth/{p["slug"]}"><img src="{piece_photo(p)}" alt="" loading="lazy">'
+        f'<div><div class="d">{esc(site["topics"].get(p["topic"], p["topic"]))} · {short_date(p["date"])} · {p.get("minutes", 8)} min</div>'
+        f'<div class="t">{esc(p["title"])}</div><div class="s">{esc(p["dek"])}</div></div></a></li>' for p in pieces)
+    inner = f'<ul class="list">{items}</ul>' if pieces else (
+        '<div class="empty"><p style="margin:0 0 8px"><strong>The first pieces are on their way.</strong></p>'
+        '<p style="margin:0">In Depth takes one subject from the weekly edition and tells the whole story: '
+        'what came before, what is happening now, and what could come next.</p></div>')
+    body = f'''<main class="page wrap"><header class="page-head"><h1>In Depth</h1>
+<p>The full story behind the week: one subject at a time, with the background, the facts and what could come next.</p></header>
+{inner}</main>'''
+    write('in-depth/index.html', page('In Depth', body, path='/in-depth', active='in-depth'))
+    for p in pieces:
+        ed = next((e for e in editions if e['slug'] == p.get('edition')), None)
+        src = f' · From <a href="/p/{ed["slug"]}">{esc(ed["title"])}</a>' if ed else ''
+        credit = f'<span class="credit">{esc(p["photo_credit"])}</span>' if p.get('photo_credit') else ''
+        topic = esc(site['topics'].get(p['topic'], p['topic']))
+        body = f'''
+<header class="article-hero" style="background-image:url('{piece_photo(p)}')">{credit}
+  <div class="over"><div class="in">
+    <p class="kick">In Depth · {topic}</p>
+    <h1>{esc(p['title'])}</h1>
+    <p class="dek">{esc(p['dek'])}</p>
+    <p class="by">{esc(p.get('author', 'ZO Mario'))} · {nice_date(p['date'])} · {p.get('minutes', 8)} min read{src}</p>
+  </div></div>
+</header>
+<article class="article">
+{body_of('in-depth', p['slug'])}
+<aside class="sub-box" style="font-family:var(--sans);font-size:16px"><h2>Every Saturday, by email</h2><p>{esc(site['tagline'])}</p>{subscribe_widget()}</aside>
+</article>'''
+        write(f'in-depth/{p["slug"]}.html', page(p['title'], body, path=f'/in-depth/{p["slug"]}', description=p['dek'],
+                                                 image=piece_photo(p), og_type='article', active='in-depth'))
+
+
+# ---------- other pages ----------
+def other_pages():
+    items = ''.join(
+        f'<li><a href="/p/{e["slug"]}"><img src="/covers/{e["slug"]}.jpg" alt="" loading="lazy" width="1200" height="630">'
+        f'<div><div class="d">{nice_date(e["date"])}</div><div class="t">{esc(e["title"])}</div>'
+        f'<div class="s">{esc(e["subtitle"])}</div></div></a></li>' for e in editions)
+    write('archive.html', page('Archive', f'''<main class="page wrap"><header class="page-head"><h1>Archive</h1>
+<p>Every edition of {esc(site['name'])}, newest first.</p></header><ul class="list">{items}</ul></main>''',
+                               path='/archive', active='archive'))
+
+    authors = ''.join(
+        f'<div class="author"><img src="{a["photo"]}" alt="{esc(a["name"])}"><div><h2>{esc(a["name"])}</h2>'
+        f'<p>{esc(a["bio"])}</p><a href="{a["linkedin"]}" rel="noopener" target="_blank">LinkedIn</a></div></div>'
+        for a in site['authors'])
+    write('authors.html', page('Authors', f'''<main class="page wrap"><header class="page-head"><h1>Who writes this</h1>
+<p>The people behind the analysis.</p></header>{authors}</main>''', path='/authors', active='authors'))
+
+    write('subscribe.html', page('Subscribe', f'''
+<section class="band-hero"><div class="wrap">
+  <div class="intro"><h1>Subscribe</h1><p>{esc(site['tagline'])} Free, every Saturday.</p></div>
+  <div class="sub">{subscribe_widget() if site.get('beehiiv_form_url') else '<p>Write to <a style="color:#fff" href="mailto:' + site['email'] + '?subject=Subscribe">' + site['email'] + '</a> and we will add you.</p>'}</div>
+</div></section>
+<main class="page wrap"><div class="page-head"><p>Each edition takes the week's main stories on Madagascar's economy, policy and markets and explains what they mean: our take, and what to watch next. Read the latest: <a href="/p/{editions[0]['slug']}">{esc(editions[0]['title'])}</a>.</p></div></main>''',
+                                 path='/subscribe'))
+
+    write('404.html', page('Page not found', '''<main class="page wrap"><header class="page-head"><h1>Page not found</h1>
+<p>This page does not exist, or it has moved. Try the <a href="/archive">archive</a> or the <a href="/">home page</a>.</p></header></main>''',
+                           path='/404'))
+    # old beehiiv pages that no longer exist here
+    for old in ('login', 'signup'):
+        write(f'{old}.html', page('Subscribe', '<main class="page wrap"><p>Moved. <a href="/subscribe">Subscribe here</a>.</p></main>',
+                                  path='/subscribe', extra_head='<meta http-equiv="refresh" content="0; url=/subscribe">'))
+
+
+def feeds():
+    now = format_datetime(datetime.now(timezone.utc))
+    items = []
+    for e in editions:
+        d = datetime.fromisoformat(e['date'] + 'T11:00:00+00:00')
+        body = body_of('editions', e['slug']).replace('src="/', f'src="{URL}/').replace('href="/', f'href="{URL}/')
+        items.append(f'''<item><title>{esc(e['title'])}</title><link>{URL}/p/{e['slug']}</link><guid>{URL}/p/{e['slug']}</guid>
+<pubDate>{format_datetime(d)}</pubDate><description>{esc(e['subtitle'])}</description>
+<content:encoded><![CDATA[{body}]]></content:encoded></item>''')
+    for p in pieces:
+        d = datetime.fromisoformat(p['date'] + 'T11:00:00+00:00')
+        items.append(f'''<item><title>In Depth: {esc(p['title'])}</title><link>{URL}/in-depth/{p['slug']}</link><guid>{URL}/in-depth/{p['slug']}</guid>
+<pubDate>{format_datetime(d)}</pubDate><description>{esc(p['dek'])}</description></item>''')
+    write('feed.xml', f'''<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>
+<title>{esc(site['name'])}</title><link>{URL}/</link><description>{esc(site['tagline'])}</description>
+<language>en</language><lastBuildDate>{now}</lastBuildDate>
+{''.join(items)}
+</channel></rss>
+''')
+    urls = ['/', '/archive', '/in-depth', '/authors', '/work-with-us', '/subscribe'] + \
+           [f'/p/{e["slug"]}' for e in editions] + [f'/in-depth/{p["slug"]}' for p in pieces]
+    write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+          ''.join(f'<url><loc>{URL}{u}</loc></url>\n' for u in urls) + '</urlset>\n')
+    write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n')
+
+
+def work_with_us():
+    src = os.path.join(C, 'work-with-us.html')
+    if os.path.exists(src):
+        h = open(src).read()
+        if site.get('beehiiv_form_url'):
+            pass
+        write('work-with-us.html', h)
+
+
+if __name__ == '__main__':
+    if os.path.exists(OUT):
+        shutil.rmtree(OUT)
+    shutil.copytree(os.path.join(ROOT, 'static'), OUT)
+    home(); edition_pages(); indepth_pages(); other_pages(); feeds(); work_with_us()
+    write('CNAME', 'www.madagascarbriefing.com\n')
+    write('.nojekyll', '')
+    print(f'Built {len(editions)} editions and {len(pieces)} In Depth pieces into public/')

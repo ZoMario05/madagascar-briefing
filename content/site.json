@@ -5,7 +5,6 @@
   "email": "contact@madagascarbriefing.com",
   "linkedin": "https://www.linkedin.com/company/madagascar-briefing",
   "youtube": "https://www.youtube.com/@MadagascarBriefing",
-  "beehiiv_form_url": "",
   "topics": {
     "macro": "Macro & policy",
     "politics": "Politics & power",
@@ -20,5 +19,6 @@
       "bio": "Founder of Madagascar Briefing. Independent analyst of the island's economy, public policy, and business environment.",
       "linkedin": "https://www.linkedin.com/in/zo-mario"
     }
-  ]
+  ],
+  "beehiiv_form_id": "1e2d9db7-713b-4d35-a1b8-04b4dae73aee"
 }

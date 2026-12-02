@@ -42,11 +42,12 @@ def body_of(kind, slug):
 
 
 def subscribe_widget(dark=True):
-    form = site.get('beehiiv_form_url')
+    """beehiiv embedded subscribe form (works on beehiiv's free plan)."""
+    form = site.get('beehiiv_form_id')
     if form:
-        return (f'<div class="subscribe-embed"><iframe src="{esc(form)}" title="Subscribe to Madagascar Briefing" '
-                f'loading="lazy" scrolling="no"></iframe></div>')
-    # fallback while no embedded form is set: send people to the subscribe page
+        return (f'<div class="subscribe-embed"><script async src="https://subscribe-forms.beehiiv.com/v3/loader.js" '
+                f'data-beehiiv-form="{esc(form)}"></script>'
+                f'<noscript><a class="btn btn-dark" href="mailto:{site["email"]}?subject=Subscribe">Subscribe by email</a></noscript></div>')
     return ('<div class="subscribe-fallback"><a class="btn btn-dark" href="/subscribe">Subscribe free</a></div>')
 
 
@@ -321,7 +322,7 @@ def other_pages():
     write('subscribe.html', page('Subscribe', f'''
 <section class="band-hero"><div class="wrap">
   <div class="intro"><h1>Subscribe</h1><p>{esc(site['tagline'])} Free, every Saturday.</p></div>
-  <div class="sub">{subscribe_widget() if site.get('beehiiv_form_url') else '<p>Write to <a style="color:#fff" href="mailto:' + site['email'] + '?subject=Subscribe">' + site['email'] + '</a> and we will add you.</p>'}</div>
+  <div class="sub">{subscribe_widget() if site.get('beehiiv_form_id') else '<p>Write to <a style="color:#fff" href="mailto:' + site['email'] + '?subject=Subscribe">' + site['email'] + '</a> and we will add you.</p>'}</div>
 </div></section>
 <main class="page wrap"><div class="page-head"><p>Each edition takes the week's main stories on Madagascar's economy, policy and markets and explains what they mean: our take, and what to watch next. Read the latest: <a href="/p/{editions[0]['slug']}">{esc(editions[0]['title'])}</a>.</p></div></main>''',
                                  path='/subscribe'))
@@ -366,7 +367,7 @@ def work_with_us():
     src = os.path.join(C, 'work-with-us.html')
     if os.path.exists(src):
         h = open(src).read()
-        if site.get('beehiiv_form_url'):
+        if site.get('beehiiv_form_id'):
             pass
         write('work-with-us.html', h)
 

@@ -42,13 +42,57 @@ def body_of(kind, slug):
 
 
 def subscribe_widget(dark=True):
-    """beehiiv embedded subscribe form (works on beehiiv's free plan)."""
+    """beehiiv embedded subscribe form (works on beehiiv's free plan).
+
+    beehiiv's loader takes a few seconds (script, then config, then iframe). So the page
+    draws a look-alike of the form straight away (.sub-ghost, same size and style), and
+    swaps it for the real beehiiv form the moment that one has loaded. Nothing moves.
+    """
     form = site.get('beehiiv_form_id')
     if form:
-        return (f'<div class="subscribe-embed"><script async src="https://subscribe-forms.beehiiv.com/v3/loader.js" '
+        return (f'<div class="subscribe-embed" data-state="loading">'
+                f'<div class="sub-ghost" aria-hidden="true"><div class="box">'
+                f'<input type="email" placeholder="Enter your email" tabindex="-1" readonly>'
+                f'<span class="btn">Subscribe</span></div></div>'
+                f'<script async src="https://subscribe-forms.beehiiv.com/v3/loader.js" '
                 f'data-beehiiv-form="{esc(form)}"></script>'
                 f'<noscript><a class="btn btn-dark" href="mailto:{site["email"]}?subject=Subscribe">Subscribe by email</a></noscript></div>')
     return ('<div class="subscribe-fallback"><a class="btn btn-dark" href="/subscribe">Subscribe free</a></div>')
+
+
+def subscribe_head():
+    """Start beehiiv's downloads at the top of the page, and swap the look-alike form
+    for the real one as soon as beehiiv reports it is drawn."""
+    form = esc(site.get('beehiiv_form_id') or '')
+    return f'''<link rel="preconnect" href="https://subscribe-forms.beehiiv.com">
+<link rel="preload" as="script" href="https://subscribe-forms.beehiiv.com/v3/loader.js">
+<link rel="preload" as="fetch" crossorigin="anonymous" href="https://subscribe-forms.beehiiv.com/api/v3/forms/{form}">
+<script>
+(function(){{
+  function ready(box){{box.setAttribute('data-state','ready');}}
+  function check(box){{
+    var f=box.querySelector('iframe');
+    if(!f) return;
+    var w=f.parentNode;
+    if(f.getAttribute('data-bhv-sized')||(w&&w.style.height!=='0px'&&w.style.height!=='0')) ready(box);
+  }}
+  function watch(){{
+    document.querySelectorAll('.subscribe-embed[data-state="loading"]').forEach(function(box){{
+      var mo=new MutationObserver(function(){{check(box); if(box.getAttribute('data-state')==='ready') mo.disconnect();}});
+      mo.observe(box,{{subtree:true,childList:true,attributes:true,attributeFilter:['style','data-bhv-sized']}});
+      /* beehiiv never loaded (blocked or offline): turn the look-alike into a working link */
+      setTimeout(function(){{
+        if(box.getAttribute('data-state')!=='loading') return;
+        box.setAttribute('data-state','fallback');
+        var g=box.querySelector('.sub-ghost'); if(!g) return;
+        g.removeAttribute('aria-hidden');
+        g.innerHTML='<a class="btn btn-dark" href="mailto:{site["email"]}?subject=Subscribe">Subscribe by email</a>';
+      }},12000);
+    }});
+  }}
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',watch); else watch();
+}})();
+</script>'''
 
 
 NAV = [('/', 'Home', 'home'), ('/archive', 'Archive', 'archive'), ('/in-depth', 'In Depth', 'in-depth'),
@@ -119,9 +163,10 @@ def page(title, body, *, path, description=None, image=None, og_type='website', 
 <link rel="alternate" type="application/rss+xml" title="{esc(site['name'])}" href="/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=PT+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/chrome.css">
+{subscribe_head() if 'data-beehiiv-form=' in body else ''}
 {extra_head}
 </head>
 <body>

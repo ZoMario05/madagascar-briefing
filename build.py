@@ -10,7 +10,7 @@ Static files in ./static are copied as they are.
 
 Run:  python3 build.py
 """
-import json, os, shutil, re, html
+import json, os, shutil, re, html, hashlib
 from datetime import date, datetime, timezone
 from email.utils import format_datetime
 
@@ -25,6 +25,14 @@ editions.sort(key=lambda e: e['date'], reverse=True)
 pieces.sort(key=lambda p: p['date'], reverse=True)
 URL = site['url']
 esc = html.escape
+
+
+def asset_version(name):
+    """Short content hash, so a changed stylesheet is never served from an old cache."""
+    return hashlib.md5(open(os.path.join(ROOT, 'static', name), 'rb').read()).hexdigest()[:8]
+
+
+CSS_V = {n: asset_version(n) for n in ('style.css', 'chrome.css')}
 
 
 def nice_date(d):
@@ -164,8 +172,8 @@ def page(title, body, *, path, description=None, image=None, og_type='website', 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=PT+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css">
-<link rel="stylesheet" href="/chrome.css">
+<link rel="stylesheet" href="/style.css?v={CSS_V['style.css']}">
+<link rel="stylesheet" href="/chrome.css?v={CSS_V['chrome.css']}">
 {subscribe_head() if 'data-beehiiv-form=' in body else ''}
 {extra_head}
 </head>

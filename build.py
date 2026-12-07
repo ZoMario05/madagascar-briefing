@@ -437,7 +437,7 @@ def work_with_us():
     credit_html = (f'<div style="max-width:1160px;margin:0 auto;padding:18px 24px 0;font-size:12px;color:#7A837E">'
                    f'{credits.group(1)}</div>') if credits else ''
     h = h[:fs] + credit_html + footer_html() + h[fe:]
-    h = h.replace('</head>', '<link rel="stylesheet" href="/chrome.css">\n</head>', 1)
+    h = h.replace('</head>', '<link rel="stylesheet" href="/chrome.css?v=' + CSS_V['chrome.css'] + '">\n</head>', 1)
     write('work-with-us.html', h)
 
 

@@ -84,12 +84,30 @@ def subscribe_head():
     var w=f.parentNode;
     if(f.getAttribute('data-bhv-sized')||(w&&w.style.height!=='0px'&&w.style.height!=='0')) ready(box);
   }}
+  /* beehiiv hides its form from visitors who already subscribed on this browser (a cookie it sets
+     after a signup). Say so, and let them sign up another address. */
+  var PUB='{site.get("beehiiv_publication_id","")}';
+  function subscribed(box){{
+    if(box.getAttribute('data-state')==='subscribed') return;
+    box.setAttribute('data-state','subscribed');
+    var g=box.querySelector('.sub-ghost'); if(!g) return;
+    g.removeAttribute('aria-hidden');
+    g.innerHTML='<div class="box done"><span class="tick" aria-hidden="true">✓</span><span class="msg">You\u2019re subscribed. Thanks for reading.</span><button type="button" class="again">Add another email</button></div>';
+    g.querySelector('.again').addEventListener('click',function(){{
+      document.cookie='bhv_'+PUB+'_subscribed=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+      location.reload();
+    }});
+  }}
+  document.addEventListener('beehiiv:form-suppressed',function(e){{
+    var box=e.target&&e.target.closest&&e.target.closest('.subscribe-embed'); if(box) subscribed(box);
+  }});
   function watch(){{
     document.querySelectorAll('.subscribe-embed[data-state="loading"]').forEach(function(box){{
       var mo=new MutationObserver(function(){{check(box); if(box.getAttribute('data-state')==='ready') mo.disconnect();}});
       mo.observe(box,{{subtree:true,childList:true,attributes:true,attributeFilter:['style','data-bhv-sized']}});
       /* beehiiv never loaded (blocked or offline): turn the look-alike into a working link */
       setTimeout(function(){{
+        var sc=box.querySelector('script[data-bhv-suppressed]'); if(sc){{ subscribed(box); return; }}
         if(box.getAttribute('data-state')!=='loading') return;
         box.setAttribute('data-state','fallback');
         var g=box.querySelector('.sub-ghost'); if(!g) return;
@@ -184,6 +202,8 @@ def page(title, body, *, path, description=None, image=None, og_type='website', 
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css?v={CSS_V['style.css']}">
 <link rel="stylesheet" href="/chrome.css?v={CSS_V['chrome.css']}">
+<script>/* the site used to run on beehiiv; remove any background worker it left in returning visitors' browsers */
+if('serviceWorker' in navigator){{navigator.serviceWorker.getRegistrations().then(function(rs){{rs.forEach(function(r){{r.unregister();}});}}).catch(function(){{}});}}</script>
 {subscribe_head() if 'data-beehiiv-form=' in body else ''}
 {extra_head}
 </head>
@@ -442,6 +462,7 @@ def work_with_us():
                    f'{credits.group(1)}</div>') if credits else ''
     h = h[:fs] + credit_html + footer_html() + h[fe:]
     h = h.replace('</head>', '<link rel="stylesheet" href="/chrome.css?v=' + CSS_V['chrome.css'] + '">\n</head>', 1)
+    h = h.replace('</head>', "<script>if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}</script>\n</head>", 1)
     write('work-with-us.html', h)
 
 

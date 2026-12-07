@@ -20,8 +20,8 @@
 @media (max-width:900px){.sp-hero .in{grid-template-columns:1fr;gap:28px}.sp-lede{font-size:17px}}
 
 /* stage and phone (iPhone 15 Pro, natural titanium) */
-.sp-stage{position:relative;display:flex;flex-direction:column;align-items:flex-end;padding-right:clamp(0px,3vw,40px);min-width:0}
-.sp-holder{--h:clamp(560px,calc(100vh - 250px),720px);position:relative;perspective:2000px}
+.sp-stage{position:relative;display:flex;flex-direction:column;align-items:flex-end;padding:clamp(28px,5vh,56px) clamp(0px,3vw,40px) 0 0;min-width:0}
+.sp-holder{--h:clamp(520px,calc(100vh - 300px),700px);position:relative;perspective:2000px}
 .sp-holder::after{content:"";position:absolute;left:12%;right:8%;bottom:-26px;height:40px;border-radius:50%;background:radial-gradient(closest-side,#1E2B2240,transparent);filter:blur(6px);z-index:-1}
 .sp-phone{position:relative;height:var(--h);aspect-ratio:71.6/147.6;border-radius:calc(var(--h)*.092);padding:calc(var(--h)*.0065);
  background:linear-gradient(90deg,#77736c 0%,#c9c5bd 4%,#a8a49c 10%,#8c8881 50%,#a29e96 90%,#d6d2ca 96%,#6f6b64 100%);
@@ -49,7 +49,7 @@
 .sp-scroller{position:absolute;inset:0;overflow-y:auto;padding:calc(var(--h)*.074 + 46px) 0 34px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .sp-scroller::-webkit-scrollbar{display:none}
 .sp-homebar{position:absolute;z-index:8;bottom:7px;left:50%;transform:translateX(-50%);width:36%;height:5px;border-radius:3px;background:#111}
-.sp-cap{margin:40px 0 0;font-size:13.5px;color:var(--muted);text-align:center;align-self:stretch}
+.sp-cap{margin:36px 0 0;font-size:13.5px;color:var(--muted);text-align:center;align-self:stretch}
 @media (max-width:900px){.sp-stage{align-items:center;padding:20px 0 0}.sp-holder{--h:min(600px,calc((100vw - 110px)*2.06))}.sp-phone{transform:rotateY(-8deg) rotateX(2deg)}.sp-hero::before{right:-40%;bottom:-6%;width:150vw}}
 
 /* the email inside the phone */

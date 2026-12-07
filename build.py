@@ -486,7 +486,7 @@ def subscribe_page():
     <i class="k act"></i><i class="k vu"></i><i class="k vd"></i><i class="k pw"></i><i class="ant a1"></i><i class="ant a2"></i><i class="ant a3"></i><i class="ant a4"></i>
     <div class="sp-bz"><div class="sp-screen">
      <div class="sp-island"></div>
-     <div class="sp-status"><span>9:41</span><span style="display:flex;gap:5px;align-items:center">{signal}{wifi}{batt}</span></div>
+     <div class="sp-status"><span>14:05</span><span style="display:flex;gap:5px;align-items:center">{signal}{wifi}{batt}</span></div>
      <div class="sp-mailbar"><span><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="#0A7AFF" stroke-width="2.4"><path d="M10 2L2 10l8 8"/></svg>&nbsp;Inbox</span><span class="arrows"><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="#0A7AFF" stroke-width="2"><path d="M2 10l7-7 7 7"/></svg><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="#0A7AFF" stroke-width="2"><path d="M2 2l7 7 7-7"/></svg></span></div>
      <div class="sp-notif" id="sp-notif" role="button" tabindex="0" aria-label="New edition notification"><img src="{icon}" alt=""><div class="tx"><b>{esc(site['name'])}</b>{esc(e['title'])}<br><span>{esc(e['subtitle'])}</span></div><time>now</time></div>
      <div class="sp-scroller" id="sp-scroller" tabindex="0" aria-label="This week's edition, scrollable">

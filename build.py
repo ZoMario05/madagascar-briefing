@@ -121,22 +121,32 @@ def header_html(active=None):
 def footer_html():
     return f'''<footer class="site-foot">
   <div class="in">
-    <div>
+    <div class="f-brand">
       <p class="brand">{esc(site['name'])}</p>
       <p>{esc(site['tagline'])}</p>
     </div>
-    <form class="search" action="/search" method="get" role="search">
-      <input type="search" name="q" placeholder="Search the editions" aria-label="Search the editions">
-      <button type="submit">Search</button>
-    </form>
-    <nav aria-label="Footer">
-      <a href="/">Home</a><a href="/archive">Archive</a><a href="/in-depth">In Depth</a><a href="/authors">Authors</a>
-      <a href="/work-with-us">Work with us</a><a href="/subscribe">Subscribe</a>
-      <a href="mailto:{site['email']}">{site['email']}</a>
+    <nav class="f-col" aria-label="Explore">
+      <p class="f-h">Explore</p>
+      <a href="/">Home</a><a href="/archive">Archive</a><a href="/in-depth">In Depth</a><a href="/authors">Authors</a><a href="/subscribe">Subscribe</a>
+    </nav>
+    <nav class="f-col" aria-label="Connect">
+      <p class="f-h">Connect</p>
+      <a href="/work-with-us">Work with us</a>
+      <a href="mailto:{site['email']}">Email us</a>
       <a href="{site['linkedin']}" rel="noopener" target="_blank">LinkedIn</a>
       <a href="{site['youtube']}" rel="noopener" target="_blank">YouTube</a>
     </nav>
-    <p class="copy">© {datetime.now().year} {esc(site['name'])}</p>
+    <div class="f-search">
+      <p class="f-h">Search</p>
+      <form class="search" action="/search" method="get" role="search">
+        <input type="search" name="q" placeholder="Search the editions" aria-label="Search the editions">
+        <button type="submit">Search</button>
+      </form>
+    </div>
+    <div class="f-base">
+      <p>© {datetime.now().year} {esc(site['name'])}</p>
+      <a href="mailto:{site['email']}">{site['email']}</a>
+    </div>
   </div>
 </footer>'''
 

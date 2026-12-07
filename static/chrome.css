@@ -19,12 +19,16 @@
   .site-nav{gap:4px 18px;font-size:14px;justify-content:flex-start;padding:0 16px 10px}
 }
 footer.site-foot{border-top:1px solid var(--c-line);background:#fff;padding:0;margin:0}
-.site-foot .in{max-width:1160px;margin:0 auto;padding:32px 24px;display:flex;flex-wrap:wrap;gap:20px 40px;justify-content:space-between;font-size:14px;color:var(--c-muted)}
-.site-foot .brand{font-family:'EB Garamond',Georgia,serif;font-size:22px;font-weight:600;color:var(--c-ink);margin:0 0 4px}
-.site-foot nav{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
 .site-foot a{color:var(--c-muted);text-decoration:none}
 .site-foot a:hover{color:var(--c-ink)}
-.site-foot .search{display:flex;width:100%;max-width:420px;border:1px solid var(--c-line);border-radius:8px;overflow:hidden;background:#fff}
 .site-foot .search input{flex:1;min-width:0;border:0;padding:10px 12px;font:15px 'Inter',system-ui,sans-serif;color:var(--c-ink);outline:none}
 .site-foot .search button{border:0;background:var(--c-green);color:var(--c-cream);font:600 14px 'Inter',system-ui,sans-serif;padding:0 16px;cursor:pointer}
-.site-foot .copy{width:100%}
+/* footer: brand | Explore | Connect | Search, then a base line */
+.site-foot .in{max-width:1160px;margin:0 auto;padding:48px 24px 28px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.8fr) minmax(0,.9fr) minmax(0,1.5fr);gap:32px 40px;font-size:14px;color:var(--c-muted)}
+.site-foot .brand{font-family:'EB Garamond',Georgia,serif;font-size:24px;font-weight:600;color:var(--c-ink);margin:0 0 6px;line-height:1.2}
+.site-foot .f-brand p:not(.brand){max-width:280px}
+.site-foot .f-h{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--c-gold-dark);margin:0 0 14px}
+.site-foot .f-col{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.site-foot .search{display:flex;width:100%;border:1px solid var(--c-line);border-radius:8px;overflow:hidden;background:#fff}
+.site-foot .f-base{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;border-top:1px solid var(--c-line);padding-top:20px;font-size:13px}
+@media (max-width:900px){.site-foot .in{grid-template-columns:1fr 1fr}.site-foot .f-brand,.site-foot .f-search{grid-column:1/-1}}

@@ -32,7 +32,7 @@ def asset_version(name):
     return hashlib.md5(open(os.path.join(ROOT, 'static', name), 'rb').read()).hexdigest()[:8]
 
 
-CSS_V = {n: asset_version(n) for n in ('style.css', 'chrome.css')}
+CSS_V = {n: asset_version(n) for n in ('style.css', 'chrome.css', 'subscribe.css')}
 
 
 def nice_date(d):
@@ -61,7 +61,7 @@ def subscribe_widget(dark=True):
         return (f'<div class="subscribe-embed" data-state="loading">'
                 f'<div class="sub-ghost" aria-hidden="true"><div class="box">'
                 f'<input type="email" placeholder="Enter your email" tabindex="-1" readonly>'
-                f'<span class="btn">Subscribe</span></div></div>'
+                f'<span class="btn">Subscribe free</span></div></div>'
                 f'<script async src="https://subscribe-forms.beehiiv.com/v3/loader.js" '
                 f'data-beehiiv-form="{esc(form)}"></script>'
                 f'<noscript><a class="btn btn-dark" href="mailto:{site["email"]}?subject=Subscribe">Subscribe by email</a></noscript></div>')
@@ -181,7 +181,7 @@ def page(title, body, *, path, description=None, image=None, og_type='website', 
 <link rel="alternate" type="application/rss+xml" title="{esc(site['name'])}" href="/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=PT+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css?v={CSS_V['style.css']}">
 <link rel="stylesheet" href="/chrome.css?v={CSS_V['chrome.css']}">
 {subscribe_head() if 'data-beehiiv-form=' in body else ''}
@@ -328,7 +328,7 @@ def edition_pages():
   <div class="body">
 {body_of('editions', e['slug'])}
   </div>
-  <aside class="sub-box"><h2>Get it every Saturday</h2><p>{esc(site['tagline'])} Free, by email.</p>{subscribe_widget()}</aside>
+  <aside class="sub-box"><h2>Get it every week</h2><p>{esc(site['tagline'])} By email.</p>{subscribe_widget()}</aside>
   {nav}
 </article>'''
         write(f'p/{e["slug"]}.html', page(e['title'], body, path=f'/p/{e["slug"]}', description=e['subtitle'],
@@ -366,7 +366,7 @@ def indepth_pages():
 </header>
 <article class="article">
 {body_of('in-depth', p['slug'])}
-<aside class="sub-box" style="font-family:var(--sans);font-size:16px"><h2>Every Saturday, by email</h2><p>{esc(site['tagline'])}</p>{subscribe_widget()}</aside>
+<aside class="sub-box" style="font-family:var(--sans);font-size:16px"><h2>Every week, by email</h2><p>{esc(site['tagline'])}</p>{subscribe_widget()}</aside>
 </article>'''
         write(f'in-depth/{p["slug"]}.html', page(p['title'], body, path=f'/in-depth/{p["slug"]}', description=p['dek'],
                                                  image=piece_photo(p), og_type='article', active='in-depth'))
@@ -389,13 +389,7 @@ def other_pages():
     write('authors.html', page('Authors', f'''<main class="page wrap"><header class="page-head"><h1>Who writes this</h1>
 <p>The people behind the analysis.</p></header>{authors}</main>''', path='/authors', active='authors'))
 
-    write('subscribe.html', page('Subscribe', f'''
-<section class="band-hero"><div class="wrap">
-  <div class="intro"><h1>Subscribe</h1><p>{esc(site['tagline'])} Free, every Saturday.</p></div>
-  <div class="sub">{subscribe_widget() if site.get('beehiiv_form_id') else '<p>Write to <a style="color:#fff" href="mailto:' + site['email'] + '?subject=Subscribe">' + site['email'] + '</a> and we will add you.</p>'}</div>
-</div></section>
-<main class="page wrap"><div class="page-head"><p>Each edition takes the week's main stories on Madagascar's economy, policy and markets and explains what they mean: our take, and what to watch next. Read the latest: <a href="/p/{editions[0]['slug']}">{esc(editions[0]['title'])}</a>.</p></div></main>''',
-                                 path='/subscribe'))
+    subscribe_page()
 
     write('404.html', page('Page not found', '''<main class="page wrap"><header class="page-head"><h1>Page not found</h1>
 <p>This page does not exist, or it has moved. Try the <a href="/archive">archive</a> or the <a href="/">home page</a>.</p></header></main>''',
@@ -450,6 +444,109 @@ def work_with_us():
     h = h.replace('</head>', '<link rel="stylesheet" href="/chrome.css?v=' + CSS_V['chrome.css'] + '">\n</head>', 1)
     write('work-with-us.html', h)
 
+
+
+def phone_mail(e):
+    """The latest edition as it looks in the Mail app: the first sections only, each take cut to
+    its first paragraph and its 'What to watch' line (see subscribe.css)."""
+    body = body_of('editions', e['slug'])
+    starts = [m.start() for m in re.finditer(r'<h2 class="band"', body)]
+    if len(starts) > 4:
+        body = body[:starts[4]]
+    body = re.sub(r'\s(id)="[^"]*"', '', body)          # no duplicate ids on the page
+    body = body.replace('loading="lazy" ', '')
+    return body
+
+
+def subscribe_page():
+    e = editions[0]
+    d = date.fromisoformat(e['date'])
+    day = d.strftime('%A')
+    signal = ('<svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/>'
+              '<rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>')
+    wifi = '<svg viewBox="0 0 16 12"><path d="M8 11.5l2.3-2.6a3.3 3.3 0 0 0-4.6 0zM3.4 6.6a6.6 6.6 0 0 1 9.2 0l1.5-1.6a8.8 8.8 0 0 0-12.2 0zM.4 3.4a11 11 0 0 1 15.2 0L16 3A11.6 11.6 0 0 0 0 3z"/></svg>'
+    batt = ('<svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#000" opacity=".4"/>'
+            '<rect x="2" y="2" width="16" height="8" rx="1.6"/><rect x="24" y="4" width="2" height="4" rx="1" opacity=".4"/></svg>')
+    icon = '/brand/icon-180.png'
+    body = f'''
+<section class="sp-hero">
+ <div class="in">
+  <div class="sp-pitch">
+   <h1><span class="l1">Madagascar's economy,</span> <span class="l2"><em>a weekly briefing</em>.</span></h1>
+   <p class="sp-lede">The week's main stories on the economy, policy and markets, what they mean, and what to watch next. A newsletter for Madagascar's economy.</p>
+   <div class="sp-form" id="join">{subscribe_widget()}</div>
+   <div class="sp-inside">
+    <div><b>The number of the week</b>One figure that explains the week.</div>
+    <div><b>Our take</b>Our analysis of what each story really means.</div>
+    <div><b>What to watch</b>What could come next, and what to keep an eye on.</div>
+   </div>
+  </div>
+  <div class="sp-stage" aria-label="This week's edition in the Mail app">
+   <div class="sp-holder"><div class="sp-phone">
+    <i class="k act"></i><i class="k vu"></i><i class="k vd"></i><i class="k pw"></i><i class="ant a1"></i><i class="ant a2"></i><i class="ant a3"></i><i class="ant a4"></i>
+    <div class="sp-bz"><div class="sp-screen">
+     <div class="sp-island"></div>
+     <div class="sp-status"><span>9:41</span><span style="display:flex;gap:5px;align-items:center">{signal}{wifi}{batt}</span></div>
+     <div class="sp-mailbar"><span><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="#0A7AFF" stroke-width="2.4"><path d="M10 2L2 10l8 8"/></svg>&nbsp;Inbox</span><span class="arrows"><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="#0A7AFF" stroke-width="2"><path d="M2 10l7-7 7 7"/></svg><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="#0A7AFF" stroke-width="2"><path d="M2 2l7 7 7-7"/></svg></span></div>
+     <div class="sp-notif" id="sp-notif" role="button" tabindex="0" aria-label="New edition notification"><img src="{icon}" alt=""><div class="tx"><b>{esc(site['name'])}</b>{esc(e['title'])}<br><span>{esc(e['subtitle'])}</span></div><time>now</time></div>
+     <div class="sp-scroller" id="sp-scroller" tabindex="0" aria-label="This week's edition, scrollable">
+      <div class="sp-mhead">
+       <p class="subj">{esc(e['title'])}</p>
+       <div class="sp-from"><img src="{icon}" alt=""><div class="who"><b>{esc(site['name'])}</b><span>To: you</span></div><time>{day}</time></div>
+      </div>
+      <div class="sp-mail">
+       <p class="mast">{esc(site['name'])}</p>
+       <p class="date">{day} {nice_date(e['date'])}</p>
+       <h2 class="t">{esc(e['title'])}</h2>
+       <p class="dek">{esc(e['subtitle'])}</p>
+       <img class="cov" src="/covers/{e['slug']}.jpg" alt="" width="1200" height="630">
+       {phone_mail(e)}
+      </div>
+      <div class="sp-end"><p>Get next week's edition.</p><span>Straight to your inbox.</span><button type="button" id="sp-end">Subscribe free</button></div>
+     </div>
+     <div class="sp-glare"></div>
+     <div class="sp-homebar"></div>
+    </div></div>
+   </div></div>
+   <p class="sp-cap">This week's edition, as it lands on your phone.</p>
+  </div>
+ </div>
+</section>
+<script>
+{{
+  const sc = document.getElementById('sp-scroller'), notif = document.getElementById('sp-notif'), join = document.getElementById('join');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let auto = false, idleT = null, last = 0, pos = 0;
+  function startAuto(){{ auto = !reduce; last = 0; pos = sc.scrollTop; }}
+  function hideNotif(){{ notif.classList.remove('on'); }}
+  setTimeout(() => notif.classList.add('on'), 700);
+  setTimeout(() => {{ hideNotif(); startAuto(); }}, 3600);
+  notif.addEventListener('click', () => {{ hideNotif(); sc.scrollTo({{top:0, behavior:'smooth'}}); setTimeout(startAuto, 900); }});
+  function step(t){{
+    if (auto) {{
+      if (last) {{
+        pos += (t - last) * 0.028;
+        if (pos >= sc.scrollHeight - sc.clientHeight - 1) {{
+          auto = false;
+          setTimeout(() => {{ sc.scrollTo({{top:0, behavior:'smooth'}}); setTimeout(startAuto, 1400); }}, 3200);
+        }} else sc.scrollTop = pos;
+      }}
+      last = t;
+    }}
+    requestAnimationFrame(step);
+  }}
+  requestAnimationFrame(step);
+  function hold(){{ auto = false; clearTimeout(idleT); idleT = setTimeout(startAuto, 4500); }}
+  ['pointerenter','pointerdown','pointermove','wheel','touchstart','keydown'].forEach(ev => sc.addEventListener(ev, hold, {{passive:true}}));
+  document.getElementById('sp-end').addEventListener('click', () => {{
+    join.scrollIntoView({{behavior: reduce ? 'auto' : 'smooth', block:'center'}});
+    setTimeout(() => {{ join.classList.remove('pulse'); void join.offsetWidth; join.classList.add('pulse'); }}, 450);
+  }});
+}}
+</script>'''
+    extra = f'<link rel="stylesheet" href="/subscribe.css?v={CSS_V["subscribe.css"]}">'
+    write('subscribe.html', page('Subscribe', body, path='/subscribe', extra_head=extra,
+                                 description="Madagascar's economy, a weekly briefing. The week's main stories on the economy, policy and markets, what they mean, and what to watch next."))
 
 def search_page():
     def plain(s):

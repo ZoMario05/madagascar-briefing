@@ -521,9 +521,10 @@ def other_pages():
 <p>This page does not exist, or it has moved. Try the <a href="/archive">archive</a> or the <a href="/">home page</a>.</p></header></main>''',
                            path='/404', noindex=True, description='This page does not exist on Madagascar Briefing.'))
     # old beehiiv pages that no longer exist here
-    for old in ('login', 'signup'):
-        write(f'{old}.html', page('Subscribe', '<main class="page wrap"><p>Moved. <a href="/subscribe">Subscribe here</a>.</p></main>',
-                                  path='/subscribe', extra_head='<meta http-equiv="refresh" content="0; url=/subscribe">'))
+    for old, to, label in (('login', '/subscribe', 'Subscribe'), ('signup', '/subscribe', 'Subscribe'),
+                           ('upgrade', '/subscribe', 'Subscribe'), ('publications', '/archive', 'Archive')):
+        write(f'{old}.html', page(label, f'<main class="page wrap"><p>Moved. <a href="{to}">Go to {label}</a>.</p></main>',
+                                  path=to, extra_head=f'<meta http-equiv="refresh" content="0; url={to}">'))
 
 
 def feeds():

@@ -45,10 +45,10 @@ TOPIC_INFO = {
                  "Politics and power in Madagascar: the transition, Parliament, the courts, the referendum and what they mean for the economy and investors."),
     'energy': ("Madagascar's energy and power supply",
                "Energy in Madagascar: JIRAMA, power cuts, fuel prices, power plants and the reforms that decide what electricity costs."),
-    'currency-trade': ("Madagascar's ariary, trade and prices",
+    'currency-trade': ("Madagascar's ariary, markets and trade",
                        "The ariary, exchange rates, inflation and trade in Madagascar: where the currency is going and what it means for prices and business."),
-    'commodities': ("Madagascar's commodities and mining",
-                    "Madagascar's commodities: vanilla, nickel, cobalt, ilmenite, lychee and the mining projects behind the export numbers."),
+    'commodities': ("Madagascar's commodities, mining and critical minerals",
+                    "Madagascar's commodities and mining: vanilla, nickel, cobalt, graphite, ilmenite, rare earths and the projects behind the export numbers."),
 }
 
 
@@ -71,10 +71,47 @@ def fill_alts(body, fallback):
     return ''.join(out)
 
 
+# Search words per topic: used in each page's structured data ("keywords" / "about"), never as hidden text.
+BASE_KEYWORDS = ['Madagascar', 'Madagascar economy', 'Madagascar business', 'Madagascar policy']
+TOPIC_KEYWORDS = {
+    'macro': ['Madagascar IMF programme', 'Madagascar budget', 'Madagascar inflation', 'Madagascar central bank'],
+    'politics': ['Madagascar politics', 'Madagascar political transition', 'Madagascar governance'],
+    'energy': ['Madagascar energy', 'JIRAMA', 'Madagascar electricity', 'Madagascar fuel prices'],
+    'currency-trade': ['ariary', 'Madagascar exchange rate', 'Madagascar trade', 'Madagascar market'],
+    'commodities': ['Madagascar commodities', 'Madagascar mining', 'Madagascar critical minerals',
+                    'Madagascar rare earths', 'Madagascar vanilla', 'Madagascar nickel'],
+}
+MADAGASCAR = {"@type": "Country", "name": "Madagascar", "sameAs": "https://en.wikipedia.org/wiki/Madagascar"}
+
+
+def keywords_for(topics, text=None):
+    """Base words plus the topic words. With the page text, a topic word is kept only if the page really talks
+    about it (e.g. 'Madagascar rare earths' only where rare earths are mentioned)."""
+    out = list(BASE_KEYWORDS)
+    low = re.sub(r'<[^>]+>', ' ', text).lower() if text else None
+    for t in topics:
+        for k in TOPIC_KEYWORDS.get(t, []):
+            core = k.lower().replace('madagascar', '').replace('programme', '').strip()
+            if k not in out and (low is None or core in low):
+                out.append(k)
+    return out
+
+
+def breadcrumb_ld(items):
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": URL + u}
+                                for i, (n, u) in enumerate(items)]}
+
+
 ORG_LD = {"@context": "https://schema.org", "@type": "Organization", "@id": f"{URL}/#organization",
           "name": site['name'], "url": URL + '/', "logo": f"{URL}/brand/icon-512.png",
           "email": site['email'], "description": site['tagline'],
-          "sameAs": [site['linkedin'], site['youtube']]}
+          "sameAs": [site['linkedin'], site['youtube']], "areaServed": MADAGASCAR,
+          "knowsLanguage": ["en", "fr", "mg"],
+          "knowsAbout": ["Madagascar economy", "Madagascar economic policy", "Madagascar politics",
+                         "Madagascar commodities", "Madagascar mining", "Madagascar critical minerals and rare earths",
+                         "Madagascar energy", "the ariary and Madagascar's markets", "field research in Madagascar",
+                         "market research in Madagascar"]}
 
 
 def ld_script(obj):
@@ -401,6 +438,7 @@ def edition_pages():
                          "publisher": {"@type": "Organization", "@id": f"{URL}/#organization", "name": site['name'],
                                        "logo": {"@type": "ImageObject", "url": f"{URL}/brand/icon-512.png"}},
                          "isPartOf": {"@id": f"{URL}/#website"},
+                         "keywords": keywords_for(topics, body_of('editions', e['slug'])), "about": MADAGASCAR, "spatialCoverage": MADAGASCAR,
                          "mainEntityOfPage": f"{URL}/p/{e['slug']}"}, ensure_ascii=False)
         tags = ''.join(f'<a href="{topic_url(t)}">{esc(site["topics"][t])}</a>' for t in topics if t in site['topics'])
         tags = f'<p class="post-topics">{tags}</p>' if tags else ''
@@ -431,7 +469,9 @@ def edition_pages():
                                          seo_title=e.get('seo_title'),
                                          image=f'/covers/{e["slug"]}.jpg', og_type='article', active='archive',
                                          extra_head=f'<script type="application/ld+json">{ld}</script>\n'
-                                                    f'<meta property="article:published_time" content="{e["date"]}">'))
+                                                    + ld_script(breadcrumb_ld([('Home', '/'), ('Archive', '/archive'),
+                                                                               (e['title'], f'/p/{e["slug"]}')])) +
+                                                    f'\n<meta property="article:published_time" content="{e["date"]}">'))
 
 
 # ---------- in depth ----------
@@ -470,8 +510,17 @@ def indepth_pages():
 {fill_alts(body_of('in-depth', p['slug']), p['title'])}
 <aside class="sub-box" style="font-family:var(--sans);font-size:16px"><h2>Every week, by email</h2><p>{esc(site['tagline'])}</p>{subscribe_widget()}</aside>
 </article>'''
+        piece_ld = {"@context": "https://schema.org", "@type": "Article", "headline": p['title'],
+                    "description": p['dek'], "datePublished": p['date'], "dateModified": p.get('updated', p['date']),
+                    "inLanguage": "en", "image": [URL + piece_photo(p)] if piece_photo(p).startswith('/') else [piece_photo(p)],
+                    "author": [{"@type": "Person", "name": p.get('author', 'ZO Mario'), "url": f"{URL}/authors"}],
+                    "publisher": {"@id": f"{URL}/#organization"}, "about": MADAGASCAR,
+                    "keywords": keywords_for(p.get('topics', []), body_of('in-depth', p['slug'])), "mainEntityOfPage": f"{URL}/in-depth/{p['slug']}"}
         write(f'in-depth/{p["slug"]}.html', page(p['title'], body, path=f'/in-depth/{p["slug"]}', description=p['dek'],
-                                                 image=piece_photo(p), og_type='article', active='in-depth'))
+                                                 image=piece_photo(p), og_type='article', active='in-depth',
+                                                 extra_head=ld_script(piece_ld) + '\n' + ld_script(breadcrumb_ld(
+                                                     [('Home', '/'), ('In Depth', '/in-depth/'),
+                                                      (p['title'], f'/in-depth/{p["slug"]}')]))))
 
 
 # ---------- other pages ----------
@@ -499,7 +548,19 @@ def other_pages():
 <p class="kicker">Topic</p><h1>{esc(heading)}</h1><p>{esc(desc)}</p>
 <p class="post-topics topic-browse"><span>Other topics:</span>{others}</p></header>
 <ul class="list">{list_items(eds)}</ul></main>''', path=topic_url(k), active='archive', description=desc,
-                                                       seo_title=f"{heading} | {site['name']}"))
+                                                       seo_title=f"{heading} | {site['name']}",
+                                                       extra_head=ld_script({
+                                                           "@context": "https://schema.org", "@type": "CollectionPage",
+                                                           "name": heading, "description": desc, "url": URL + topic_url(k),
+                                                           "inLanguage": "en", "about": MADAGASCAR,
+                                                           "keywords": keywords_for([k]),
+                                                           "isPartOf": {"@id": f"{URL}/#website"},
+                                                           "mainEntity": {"@type": "ItemList", "itemListElement": [
+                                                               {"@type": "ListItem", "position": i + 1,
+                                                                "url": f"{URL}/p/{e['slug']}", "name": e['title']}
+                                                               for i, e in enumerate(eds)]}}) + '\n' +
+                                                           ld_script(breadcrumb_ld([('Home', '/'), ('Archive', '/archive'),
+                                                                                    (label, topic_url(k))]))))
 
     authors = ''.join(
         f'<div class="author"><img src="{a["photo"]}" alt="{esc(a["name"])}, {esc(site["name"])}"><div><h2>{esc(a["name"])}</h2>'
@@ -580,6 +641,23 @@ def work_with_us():
     h = h[:fs] + credit_html + footer_html() + h[fe:]
     h = h.replace('</head>', '<link rel="stylesheet" href="/chrome.css?v=' + CSS_V['chrome.css'] + '">\n</head>', 1)
     h = h.replace('</head>', "<script>if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}</script>\n</head>", 1)
+    service_ld = {"@context": "https://schema.org", "@type": "ProfessionalService", "@id": f"{URL}/work-with-us#service",
+                  "name": f"{site['name']}: research and field intelligence in Madagascar",
+                  "url": f"{URL}/work-with-us", "email": site['email'], "image": f"{URL}/brand/share.jpg",
+                  "parentOrganization": {"@id": f"{URL}/#organization"}, "areaServed": MADAGASCAR,
+                  "knowsLanguage": ["en", "fr", "mg"],
+                  "description": ("Field research, market research and business intelligence in Madagascar: "
+                                  "economic and market research, field research and data collection, development "
+                                  "and institutional research, and international business intelligence."),
+                  "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Research services in Madagascar",
+                                      "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": n,
+                                                                                              "areaServed": MADAGASCAR}}
+                                                          for n in ("Economic and market research in Madagascar",
+                                                                    "Field research and data collection in Madagascar",
+                                                                    "Development and institutional research in Madagascar",
+                                                                    "International business intelligence on Madagascar")]}}
+    h = h.replace('</head>', ld_script(service_ld) + '\n' + ld_script(breadcrumb_ld(
+        [('Home', '/'), ('Work with us', '/work-with-us')])) + '\n</head>', 1)
     write('work-with-us.html', h)
 
 

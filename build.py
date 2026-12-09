@@ -35,6 +35,52 @@ def asset_version(name):
 CSS_V = {n: asset_version(n) for n in ('style.css', 'chrome.css', 'subscribe.css')}
 
 
+# Topic pages: crawlable addresses for the five topics (/topic/<slug>), with a short intro each.
+TOPIC_SLUGS = {'macro': 'macro-policy', 'politics': 'politics-power', 'energy': 'energy',
+               'currency-trade': 'currency-trade', 'commodities': 'commodities'}
+TOPIC_INFO = {
+    'macro': ("Madagascar's economy and economic policy",
+              "Madagascar's economy and economic policy: the IMF programme, the budget, taxes, inflation and the central bank, explained every week."),
+    'politics': ("Madagascar's politics and power",
+                 "Politics and power in Madagascar: the transition, Parliament, the courts, the referendum and what they mean for the economy and investors."),
+    'energy': ("Madagascar's energy and power supply",
+               "Energy in Madagascar: JIRAMA, power cuts, fuel prices, power plants and the reforms that decide what electricity costs."),
+    'currency-trade': ("Madagascar's ariary, trade and prices",
+                       "The ariary, exchange rates, inflation and trade in Madagascar: where the currency is going and what it means for prices and business."),
+    'commodities': ("Madagascar's commodities and mining",
+                    "Madagascar's commodities: vanilla, nickel, cobalt, ilmenite, lychee and the mining projects behind the export numbers."),
+}
+
+
+def topic_url(k):
+    return f'/topic/{TOPIC_SLUGS.get(k, k)}'
+
+
+def fill_alts(body, fallback):
+    """Give every image with an empty alt text a description: the story headline it sits under,
+    or the edition title. Screen readers and image search both read it."""
+    out, last = [], fallback
+    for part in re.split(r'(<h3[^>]*>.*?</h3>|<img\b[^>]*>)', body, flags=re.S):
+        if part.startswith('<h3'):
+            t = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', part))).strip()
+            if t and t.lower() != 'our take':
+                last = t
+        elif part.startswith('<img') and re.search(r'alt=""', part):
+            part = part.replace('alt=""', f'alt="{esc(last)}"', 1)
+        out.append(part)
+    return ''.join(out)
+
+
+ORG_LD = {"@context": "https://schema.org", "@type": "Organization", "@id": f"{URL}/#organization",
+          "name": site['name'], "url": URL + '/', "logo": f"{URL}/brand/icon-512.png",
+          "email": site['email'], "description": site['tagline'],
+          "sameAs": [site['linkedin'], site['youtube']]}
+
+
+def ld_script(obj):
+    return f'<script type="application/ld+json">{json.dumps(obj, ensure_ascii=False)}</script>'
+
+
 def nice_date(d):
     d = date.fromisoformat(d)
     return f"{d.day} {d.strftime('%B %Y')}"
@@ -121,7 +167,7 @@ def subscribe_head():
 </script>'''
 
 
-NAV = [('/', 'Home', 'home'), ('/archive', 'Archive', 'archive'), ('/in-depth', 'In Depth', 'in-depth'),
+NAV = [('/', 'Home', 'home'), ('/archive', 'Archive', 'archive'), ('/in-depth/', 'In Depth', 'in-depth'),
        ('/authors', 'Authors', 'authors'), ('/work-with-us', 'Work with us', 'work')]
 
 
@@ -145,7 +191,7 @@ def footer_html():
     </div>
     <nav class="f-col" aria-label="Explore">
       <p class="f-h">Explore</p>
-      <a href="/">Home</a><a href="/archive">Archive</a><a href="/in-depth">In Depth</a><a href="/authors">Authors</a><a href="/subscribe">Subscribe</a>
+      <a href="/">Home</a><a href="/archive">Archive</a><a href="/in-depth/">In Depth</a><a href="/authors">Authors</a><a href="/subscribe">Subscribe</a>
     </nav>
     <nav class="f-col" aria-label="Connect">
       <p class="f-h">Connect</p>
@@ -153,6 +199,7 @@ def footer_html():
       <a href="mailto:{site['email']}">Email us</a>
       <a href="{site['linkedin']}" rel="noopener" target="_blank">LinkedIn</a>
       <a href="{site['youtube']}" rel="noopener" target="_blank">YouTube</a>
+      <a href="https://trosamg.org" target="_blank">Trosa: Madagascar's debt</a>
     </nav>
     <div class="f-search">
       <p class="f-h">Search</p>
@@ -169,11 +216,14 @@ def footer_html():
 </footer>'''
 
 
-def page(title, body, *, path, description=None, image=None, og_type='website', active=None, extra_head=''):
+def page(title, body, *, path, description=None, image=None, og_type='website', active=None, extra_head='',
+         seo_title=None, noindex=False):
     description = description or site['tagline']
     image = image or '/brand/share.jpg'
-    full_title = f"{title} | {site['name']}" if title != site['name'] else site['name']
+    full_title = seo_title or (f"{title} | {site['name']}" if title != site['name'] else site['name'])
     canon = URL + (path if path != '/' else '/')
+    if noindex:
+        extra_head = '<meta name="robots" content="noindex, follow">\n' + extra_head
 
     return f'''<!doctype html>
 <html lang="en">
@@ -228,7 +278,7 @@ def write(rel, text):
 def card(e):
     tp = ' '.join(e.get('topics', []))
     return (f'<a class="card" href="/p/{e["slug"]}" data-topics="{tp}">'
-            f'<img src="/covers/{e["slug"]}.jpg" alt="" loading="lazy" width="1200" height="630">'
+            f'<img src="/covers/{e["slug"]}.jpg" alt="{esc(e["title"])}" loading="lazy" width="1200" height="630">'
             f'<span class="t">{esc(e["title"])}</span><span class="d">{short_date(e["date"])}</span></a>')
 
 
@@ -317,7 +367,17 @@ document.querySelectorAll('.chip').forEach(function(c){{c.addEventListener('clic
   document.querySelectorAll('#cards .card').forEach(function(k){{k.hidden=!(t==='all'||(' '+k.dataset.topics+' ').indexOf(' '+t+' ')>-1);}});
 }});}});
 </script>'''
-    write('index.html', page(site['name'], body, path='/', active='home'))
+    website_ld = {"@context": "https://schema.org", "@type": "WebSite", "@id": f"{URL}/#website",
+                  "name": site['name'], "url": URL + '/', "inLanguage": "en",
+                  "publisher": {"@id": f"{URL}/#organization"},
+                  "potentialAction": {"@type": "SearchAction",
+                                      "target": f"{URL}/search?q={{search_term_string}}",
+                                      "query-input": "required name=search_term_string"}}
+    write('index.html', page(site['name'], body, path='/', active='home',
+                             seo_title=f"{site['name']}: economy, policy and markets, weekly",
+                             description=("Weekly analysis of Madagascar's economy, policy and markets: the IMF programme, "
+                                          "the ariary, the budget, energy and commodities, and what to watch next."),
+                             extra_head=ld_script(ORG_LD) + '\n' + ld_script(website_ld)))
 
 
 # ---------- edition pages ----------
@@ -330,30 +390,48 @@ def edition_pages():
         nav += (f'<a class="next" href="/p/{newer["slug"]}">Newer →<span class="t">{esc(newer["title"])}</span></a>' if newer else '<span></span>')
         nav += '</nav>'
         author = e.get('author', 'ZO Mario')
-        ld = json.dumps({"@context": "https://schema.org", "@type": "NewsArticle", "headline": e['title'],
-                         "description": e['subtitle'], "datePublished": e['date'],
+        topics = e.get('topics', [])
+        ld = json.dumps({"@context": "https://schema.org", "@type": "NewsArticle",
+                         "headline": e.get('seo_title', e['title']), "alternativeHeadline": e['title'],
+                         "description": e.get('seo_description', e['subtitle']), "datePublished": e['date'],
+                         "dateModified": e.get('updated', e['date']), "inLanguage": "en",
+                         "articleSection": [site['topics'][t] for t in topics if t in site['topics']],
                          "image": [f"{URL}/covers/{e['slug']}.jpg"],
                          "author": [{"@type": "Person", "name": author, "url": f"{URL}/authors"}],
-                         "publisher": {"@type": "Organization", "name": site['name'],
+                         "publisher": {"@type": "Organization", "@id": f"{URL}/#organization", "name": site['name'],
                                        "logo": {"@type": "ImageObject", "url": f"{URL}/brand/icon-512.png"}},
+                         "isPartOf": {"@id": f"{URL}/#website"},
                          "mainEntityOfPage": f"{URL}/p/{e['slug']}"}, ensure_ascii=False)
+        tags = ''.join(f'<a href="{topic_url(t)}">{esc(site["topics"][t])}</a>' for t in topics if t in site['topics'])
+        tags = f'<p class="post-topics">{tags}</p>' if tags else ''
+        # related editions: most topics in common, then newest; skip the two already linked as older/newer
+        linked = {x['slug'] for x in (newer, older) if x}
+        related = sorted((x for x in editions if x['slug'] != e['slug'] and x['slug'] not in linked),
+                         key=lambda x: (len(set(x.get('topics', [])) & set(topics)), x['date']), reverse=True)[:3]
+        rel = (f'<section class="related" aria-labelledby="rel-h"><h2 id="rel-h">More on these topics</h2>'
+               f'<div class="cards">{"".join(card(x) for x in related)}</div></section>') if related else ''
         body = f'''
 <article class="post">
   <header class="post-head">
     <h1>{esc(e['title'])}</h1>
     <p class="dek">{esc(e['subtitle'])}</p>
-    <p class="byline">{esc(author)} · {nice_date(e['date'])}</p>
+    <p class="byline"><a href="/authors">{esc(author)}</a> · <time datetime="{e['date']}">{nice_date(e['date'])}</time></p>
+    {tags}
   </header>
-  <figure class="post-cover"><img src="/covers/{e['slug']}.jpg" alt="" width="1200" height="630"></figure>
+  <figure class="post-cover"><img src="/covers/{e['slug']}.jpg" alt="{esc(e['title'])}" width="1200" height="630"></figure>
   <div class="body">
-{body_of('editions', e['slug'])}
+{fill_alts(body_of('editions', e['slug']), e['title'])}
   </div>
   <aside class="sub-box"><h2>Get it every week</h2><p>{esc(site['tagline'])} By email.</p>{subscribe_widget()}</aside>
   {nav}
+  {rel}
 </article>'''
-        write(f'p/{e["slug"]}.html', page(e['title'], body, path=f'/p/{e["slug"]}', description=e['subtitle'],
+        write(f'p/{e["slug"]}.html', page(e['title'], body, path=f'/p/{e["slug"]}',
+                                         description=e.get('seo_description', e['subtitle']),
+                                         seo_title=e.get('seo_title'),
                                          image=f'/covers/{e["slug"]}.jpg', og_type='article', active='archive',
-                                         extra_head=f'<script type="application/ld+json">{ld}</script>'))
+                                         extra_head=f'<script type="application/ld+json">{ld}</script>\n'
+                                                    f'<meta property="article:published_time" content="{e["date"]}">'))
 
 
 # ---------- in depth ----------
@@ -369,7 +447,11 @@ def indepth_pages():
     body = f'''<main class="page wrap"><header class="page-head"><h1>In Depth</h1>
 <p>The full story behind the week: one subject at a time, with the background, the facts and what could come next.</p></header>
 {inner}</main>'''
-    write('in-depth/index.html', page('In Depth', body, path='/in-depth', active='in-depth'))
+    # GitHub Pages serves this folder at /in-depth/ (it redirects /in-depth there), so that is the canonical address.
+    # Until the first piece is up the page is kept out of search results.
+    write('in-depth/index.html', page('In Depth', body, path='/in-depth/', active='in-depth', noindex=not pieces,
+                                      description=("In Depth: the full story behind Madagascar's economic and political news, "
+                                                   "one subject at a time, with the background, the facts and what could come next.")))
     for p in pieces:
         ed = next((e for e in editions if e['slug'] == p.get('edition')), None)
         src = f' · From <a href="/p/{ed["slug"]}">{esc(ed["title"])}</a>' if ed else ''
@@ -385,7 +467,7 @@ def indepth_pages():
   </div></div>
 </header>
 <article class="article">
-{body_of('in-depth', p['slug'])}
+{fill_alts(body_of('in-depth', p['slug']), p['title'])}
 <aside class="sub-box" style="font-family:var(--sans);font-size:16px"><h2>Every week, by email</h2><p>{esc(site['tagline'])}</p>{subscribe_widget()}</aside>
 </article>'''
         write(f'in-depth/{p["slug"]}.html', page(p['title'], body, path=f'/in-depth/{p["slug"]}', description=p['dek'],
@@ -394,26 +476,50 @@ def indepth_pages():
 
 # ---------- other pages ----------
 def other_pages():
-    items = ''.join(
-        f'<li><a href="/p/{e["slug"]}"><img src="/covers/{e["slug"]}.jpg" alt="" loading="lazy" width="1200" height="630">'
-        f'<div><div class="d">{nice_date(e["date"])}</div><div class="t">{esc(e["title"])}</div>'
-        f'<div class="s">{esc(e["subtitle"])}</div></div></a></li>' for e in editions)
+    def list_items(eds):
+        return ''.join(
+            f'<li><a href="/p/{e["slug"]}"><img src="/covers/{e["slug"]}.jpg" alt="{esc(e["title"])}" loading="lazy" width="1200" height="630">'
+            f'<div><div class="d">{nice_date(e["date"])}</div><div class="t">{esc(e["title"])}</div>'
+            f'<div class="s">{esc(e["subtitle"])}</div></div></a></li>' for e in eds)
+
+    topic_links = ''.join(f'<a href="{topic_url(k)}">{esc(v)}</a>' for k, v in site['topics'].items())
+    browse = f'<p class="post-topics topic-browse"><span>Browse by topic:</span>{topic_links}</p>'
     write('archive.html', page('Archive', f'''<main class="page wrap"><header class="page-head"><h1>Archive</h1>
-<p>Every edition of {esc(site['name'])}, newest first.</p></header><ul class="list">{items}</ul></main>''',
-                               path='/archive', active='archive'))
+<p>Every edition of {esc(site['name'])}, newest first.</p>{browse}</header><ul class="list">{list_items(editions)}</ul></main>''',
+                               path='/archive', active='archive', seo_title=f"Archive: every edition | {site['name']}",
+                               description=("Every edition of Madagascar Briefing, newest first: weekly analysis of Madagascar's "
+                                            "economy, the IMF programme, the budget, the ariary, energy and politics.")))
+
+    # one page per topic, so search engines can reach every edition by subject
+    for k, label in site['topics'].items():
+        heading, desc = TOPIC_INFO.get(k, (label, site['tagline']))
+        eds = [e for e in editions if k in e.get('topics', [])]
+        others = ''.join(f'<a href="{topic_url(o)}">{esc(v)}</a>' for o, v in site['topics'].items() if o != k)
+        write(f'topic/{TOPIC_SLUGS.get(k, k)}.html', page(label, f'''<main class="page wrap"><header class="page-head">
+<p class="kicker">Topic</p><h1>{esc(heading)}</h1><p>{esc(desc)}</p>
+<p class="post-topics topic-browse"><span>Other topics:</span>{others}</p></header>
+<ul class="list">{list_items(eds)}</ul></main>''', path=topic_url(k), active='archive', description=desc,
+                                                       seo_title=f"{heading} | {site['name']}"))
 
     authors = ''.join(
-        f'<div class="author"><img src="{a["photo"]}" alt="{esc(a["name"])}"><div><h2>{esc(a["name"])}</h2>'
+        f'<div class="author"><img src="{a["photo"]}" alt="{esc(a["name"])}, {esc(site["name"])}"><div><h2>{esc(a["name"])}</h2>'
         f'<p>{esc(a["bio"])}</p><a href="{a["linkedin"]}" rel="noopener" target="_blank">LinkedIn</a></div></div>'
         for a in site['authors'])
+    people_ld = [{"@context": "https://schema.org", "@type": "Person", "name": a['name'], "description": a['bio'],
+                  "image": URL + a['photo'], "url": f"{URL}/authors", "sameAs": [a['linkedin']],
+                  "worksFor": {"@type": "Organization", "@id": f"{URL}/#organization", "name": site['name']}}
+                 for a in site['authors']]
     write('authors.html', page('Authors', f'''<main class="page wrap"><header class="page-head"><h1>Who writes this</h1>
-<p>The people behind the analysis.</p></header>{authors}</main>''', path='/authors', active='authors'))
+<p>The people behind the analysis.</p></header>{authors}</main>''', path='/authors', active='authors',
+                               description=("Who writes Madagascar Briefing: independent analysts of Madagascar's economy, "
+                                            "public policy and business environment."),
+                               extra_head='\n'.join(ld_script(x) for x in people_ld)))
 
     subscribe_page()
 
     write('404.html', page('Page not found', '''<main class="page wrap"><header class="page-head"><h1>Page not found</h1>
 <p>This page does not exist, or it has moved. Try the <a href="/archive">archive</a> or the <a href="/">home page</a>.</p></header></main>''',
-                           path='/404'))
+                           path='/404', noindex=True, description='This page does not exist on Madagascar Briefing.'))
     # old beehiiv pages that no longer exist here
     for old in ('login', 'signup'):
         write(f'{old}.html', page('Subscribe', '<main class="page wrap"><p>Moved. <a href="/subscribe">Subscribe here</a>.</p></main>',
@@ -440,10 +546,20 @@ def feeds():
 {''.join(items)}
 </channel></rss>
 ''')
-    urls = ['/', '/archive', '/in-depth', '/authors', '/work-with-us', '/subscribe', '/search'] + \
-           [f'/p/{e["slug"]}' for e in editions] + [f'/in-depth/{p["slug"]}' for p in pieces]
+    # Sitemap: only pages meant for search results, each with the date it last changed.
+    newest = editions[0]['date'] if editions else None
+    urls = [('/', newest), ('/archive', newest)]
+    if pieces:
+        urls.append(('/in-depth/', pieces[0]['date']))
+    urls += [('/authors', None), ('/work-with-us', None), ('/subscribe', newest)]
+    for k in site['topics']:
+        eds = [e for e in editions if k in e.get('topics', [])]
+        urls.append((topic_url(k), eds[0]['date'] if eds else None))
+    urls += [(f'/p/{e["slug"]}', e.get('updated', e['date'])) for e in editions]
+    urls += [(f'/in-depth/{p["slug"]}', p.get('updated', p['date'])) for p in pieces]
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-          ''.join(f'<url><loc>{URL}{u}</loc></url>\n' for u in urls) + '</urlset>\n')
+          ''.join(f'<url><loc>{URL}{u}</loc>' + (f'<lastmod>{d}</lastmod>' if d else '') + '</url>\n' for u, d in urls) +
+          '</urlset>\n')
     write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n')
 
 
@@ -605,7 +721,8 @@ def search_page():
   });
 })();
 </script>'''
-    write('search.html', page('Search', body, path='/search'))
+    write('search.html', page('Search', body, path='/search', noindex=True,
+                              description='Search every edition and In Depth piece of Madagascar Briefing.'))
 
 
 if __name__ == '__main__':

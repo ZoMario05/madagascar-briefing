@@ -189,3 +189,16 @@ table.board td p{margin:0}
 .search-big button{border:0;background:var(--green);color:var(--cream);font:600 15px var(--sans);padding:0 22px;cursor:pointer}
 .result mark{background:#F3E3B5;color:inherit;padding:0 1px}
 #search-count{color:var(--muted);margin:0 0 12px}
+
+/* topic links under the byline, on the archive and on topic pages */
+.post-topics{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 24px;font-size:13px}
+.post-topics a{padding:4px 11px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);background:#fff}
+.post-topics a:hover{border-color:var(--gold-dark);color:var(--gold-dark)}
+.topic-browse{margin:16px 0 0}
+.topic-browse span{color:var(--muted);margin-right:2px}
+/* related editions at the end of a post */
+.related{margin-top:44px;border-top:1px solid var(--line);padding-top:24px}
+.related h2{margin:0 0 18px;font-family:var(--serif);font-size:26px;font-weight:600}
+.related .cards{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:22px 18px}
+.related .card .t{font-size:19px}
+.page-head .post-topics{font-size:13px}

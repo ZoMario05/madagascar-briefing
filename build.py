@@ -56,17 +56,60 @@ def topic_url(k):
     return f'/topic/{TOPIC_SLUGS.get(k, k)}'
 
 
+def image_size(src):
+    """Width and height of a JPEG, PNG or WebP under static/, read from the file header (no extra packages).
+    Returns None when the file is missing or of another kind."""
+    p = os.path.join(ROOT, 'static', src.lstrip('/'))
+    try:
+        with open(p, 'rb') as f:
+            head = f.read(32)
+            if head[:8] == b'\x89PNG\r\n\x1a\n':
+                return int.from_bytes(head[16:20], 'big'), int.from_bytes(head[20:24], 'big')
+            if head[:4] == b'RIFF' and head[8:12] == b'WEBP':
+                if head[12:16] == b'VP8X':
+                    return 1 + int.from_bytes(head[24:27], 'little'), 1 + int.from_bytes(head[27:30], 'little')
+                return None
+            if head[:2] != b'\xff\xd8':
+                return None
+            f.seek(2)
+            while True:
+                b = f.read(1)
+                while b and b != b'\xff':
+                    b = f.read(1)
+                while b == b'\xff':
+                    b = f.read(1)
+                if not b:
+                    return None
+                marker = b[0]
+                if marker in (0xD8, 0xD9) or 0xD0 <= marker <= 0xD7:
+                    continue
+                length = int.from_bytes(f.read(2), 'big')
+                if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                    seg = f.read(5)
+                    return int.from_bytes(seg[3:5], 'big'), int.from_bytes(seg[1:3], 'big')
+                f.seek(length - 2, 1)
+    except OSError:
+        return None
+
+
 def fill_alts(body, fallback):
     """Give every image with an empty alt text a description: the story headline it sits under,
-    or the edition title. Screen readers and image search both read it."""
+    or the edition title. Screen readers and image search both read it.
+    Also give each local image its width and height, so the page does not jump while photos load."""
     out, last = [], fallback
     for part in re.split(r'(<h3[^>]*>.*?</h3>|<img\b[^>]*>)', body, flags=re.S):
         if part.startswith('<h3'):
             t = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', part))).strip()
             if t and t.lower() != 'our take':
                 last = t
-        elif part.startswith('<img') and re.search(r'alt=""', part):
-            part = part.replace('alt=""', f'alt="{esc(last)}"', 1)
+        elif part.startswith('<img'):
+            if re.search(r'alt=""', part):
+                part = part.replace('alt=""', f'alt="{esc(last)}"', 1)
+            src = re.search(r'src="(/[^"]+)"', part)
+            if src and ' width=' not in part:
+                size = image_size(src.group(1))
+                if size:
+                    part = re.sub(r'\s*/?>$', f' width="{size[0]}" height="{size[1]}" decoding="async">', part)
         out.append(part)
     return ''.join(out)
 
@@ -258,6 +301,8 @@ def page(title, body, *, path, description=None, image=None, og_type='website', 
     description = description or site['tagline']
     image = image or '/brand/share.jpg'
     full_title = seo_title or (f"{title} | {site['name']}" if title != site['name'] else site['name'])
+    # shares on LinkedIn, X and WhatsApp show the full search title, not a bare label like "Archive"
+    share_title = re.sub(r'\s*\|\s*' + re.escape(site['name']) + r'$', '', full_title)
     canon = URL + (path if path != '/' else '/')
     if noindex:
         extra_head = '<meta name="robots" content="noindex, follow">\n' + extra_head
@@ -271,13 +316,13 @@ def page(title, body, *, path, description=None, image=None, og_type='website', 
 <meta name="description" content="{esc(description)}">
 <link rel="canonical" href="{canon}">
 <meta property="og:site_name" content="{esc(site['name'])}">
-<meta property="og:title" content="{esc(title)}">
+<meta property="og:title" content="{esc(share_title)}">
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:type" content="{og_type}">
 <meta property="og:url" content="{canon}">
 <meta property="og:image" content="{URL}{image}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:title" content="{esc(share_title)}">
 <meta name="twitter:description" content="{esc(description)}">
 <meta name="twitter:image" content="{URL}{image}">
 <link rel="icon" type="image/png" sizes="32x32" href="/brand/icon-32.png">
@@ -373,7 +418,8 @@ def home():
     body = f'''
 <section class="band-hero">
   <div class="wrap">
-    <div class="intro"><h1>{esc(site['name'])}</h1><p>{esc(site['tagline'])}</p></div>
+    <div class="intro"><h1>{esc(site['name'])}</h1><p>{esc(site['tagline'])}</p>
+      <p class="intro-more">Every week we explain what moved Madagascar's economy: the IMF programme, the budget, the ariary, energy, commodities and politics. Each story comes with our take and what to watch next.</p></div>
     <div class="sub">{subscribe_widget()}</div>
   </div>
 </section>
@@ -395,6 +441,7 @@ def home():
   <div class="grid-head"><h2 class="section-title" id="pe-h">Past editions</h2><div class="chips" role="group" aria-label="Filter by topic">{chips}</div></div>
   <div class="cards" id="cards">{''.join(card(e) for e in rest)}</div>
   <p style="margin-top:28px"><a class="readlink" href="/archive">All editions →</a></p>
+  <p class="post-topics topic-browse home-topics"><span>Browse by topic:</span>{''.join(f'<a href="{topic_url(k)}">{esc(v)}</a>' for k, v in site['topics'].items())}</p>
 </section>
 </main>
 <script>
@@ -406,10 +453,7 @@ document.querySelectorAll('.chip').forEach(function(c){{c.addEventListener('clic
 </script>'''
     website_ld = {"@context": "https://schema.org", "@type": "WebSite", "@id": f"{URL}/#website",
                   "name": site['name'], "url": URL + '/', "inLanguage": "en",
-                  "publisher": {"@id": f"{URL}/#organization"},
-                  "potentialAction": {"@type": "SearchAction",
-                                      "target": f"{URL}/search?q={{search_term_string}}",
-                                      "query-input": "required name=search_term_string"}}
+                  "publisher": {"@id": f"{URL}/#organization"}}
     write('index.html', page(site['name'], body, path='/', active='home',
                              seo_title=f"{site['name']}: economy, policy and markets, weekly",
                              description=("Weekly analysis of Madagascar's economy, policy and markets: the IMF programme, "
@@ -613,7 +657,8 @@ def feeds():
     urls = [('/', newest), ('/archive', newest)]
     if pieces:
         urls.append(('/in-depth/', pieces[0]['date']))
-    urls += [('/authors', None), ('/work-with-us', None), ('/subscribe', newest)]
+    # Authors changes only when site.json says so; Work with us shows the newest editions, so it changes with them.
+    urls += [('/authors', site.get('authors_updated')), ('/work-with-us', newest), ('/subscribe', newest)]
     for k in site['topics']:
         eds = [e for e in editions if k in e.get('topics', [])]
         urls.append((topic_url(k), eds[0]['date'] if eds else None))
@@ -639,6 +684,13 @@ def work_with_us():
     credit_html = (f'<div style="max-width:1160px;margin:0 auto;padding:18px 24px 0;font-size:12px;color:#7A837E">'
                    f'{credits.group(1)}</div>') if credits else ''
     h = h[:fs] + credit_html + footer_html() + h[fe:]
+    # "Our latest analysis": always the three newest editions, with the first sentence of each subtitle
+    def first_sentence(s):
+        m = re.match(r'(.+?[.!?])(\s|$)', s)
+        return m.group(1) if m else s
+    latest = ''.join(f'\n      <a href="/p/{e["slug"]}"><div class="date">{short_date(e["date"])}</div>'
+                     f'<h3>{esc(e["title"])}</h3><p>{esc(first_sentence(e["subtitle"]))}</p></a>' for e in editions[:3])
+    h = re.sub(r'(<div class="posts">).*?(\n    </div>)', lambda m: m.group(1) + latest + m.group(2), h, count=1, flags=re.S)
     h = h.replace('</head>', '<link rel="stylesheet" href="/chrome.css?v=' + CSS_V['chrome.css'] + '">\n</head>', 1)
     h = h.replace('</head>', "<script>if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}</script>\n</head>", 1)
     service_ld = {"@context": "https://schema.org", "@type": "ProfessionalService", "@id": f"{URL}/work-with-us#service",

@@ -627,7 +627,8 @@ def other_pages():
                            path='/404', noindex=True, description='This page does not exist on Madagascar Briefing.'))
     # old beehiiv pages that no longer exist here
     for old, to, label in (('login', '/subscribe', 'Subscribe'), ('signup', '/subscribe', 'Subscribe'),
-                           ('upgrade', '/subscribe', 'Subscribe'), ('publications', '/archive', 'Archive')):
+                           ('upgrade', '/subscribe', 'Subscribe'), ('publications', '/archive', 'Archive'),
+                           ('s', '/subscribe', 'Subscribe')):  # short link for LinkedIn: madagascarbriefing.com/s
         write(f'{old}.html', page(label, f'<main class="page wrap"><p>Moved. <a href="{to}">Go to {label}</a>.</p></main>',
                                   path=to, extra_head=f'<meta http-equiv="refresh" content="0; url={to}">'))
 

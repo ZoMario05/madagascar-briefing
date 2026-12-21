@@ -1,5 +1,20 @@
 [
   {
+    "slug": "single-points-of-failure",
+    "title": "Single points of failure",
+    "date": "2026-12-21",
+    "subtitle": "Cyberattacks take the tax system offline and delay civil servants' pay, a blocked road keeps Rio Tinto's mine shut, and the Volobe dam still needs up to €100 million.",
+    "topics": [
+      "macro",
+      "commodities",
+      "energy",
+      "currency-trade",
+      "politics"
+    ],
+    "seo_title": "Single points of failure: cyberattacks, QMM and Volobe in Madagascar",
+    "seo_description": "Cyberattacks take Madagascar's tax platforms offline and delay civil servants' pay, Rio Tinto's QMM mine stays shut over a blocked road, and the Volobe dam still needs up to €100 million."
+  },
+  {
     "slug": "paying-for-the-reset",
     "title": "Paying for the reset",
     "date": "2026-12-12",

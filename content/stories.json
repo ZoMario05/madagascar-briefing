@@ -30,6 +30,21 @@
   ]
  },
  {
+  "name": "Madagascar starts importing its own fuel",
+  "items": [
+   {
+    "edition": "now-comes-the-bill",
+    "find": "li:The state now buys",
+    "line": "A new law lets a state agency import diesel directly for Jirama."
+   },
+   {
+    "edition": "the-delivery-gap",
+    "find": "Uranium later",
+    "line": "The State can import its own fuel, but does not have enough storage for it."
+   }
+  ]
+ },
+ {
   "name": "The IMF's fifth review",
   "items": [
    {
@@ -95,7 +110,7 @@
   ]
  },
  {
-  "name": "Money for projects, stuck",
+  "name": "Public money that is not being spent",
   "items": [
    {
     "edition": "money-on-paper",
@@ -106,6 +121,11 @@
     "edition": "the-signals",
     "find": "The budget arrives",
     "line": "The World Bank and the government launch a review to unblock 21 projects."
+   },
+   {
+    "edition": "the-delivery-gap",
+    "find": "17%",
+    "line": "The same pattern with the State's own money: 17% of planned investment is spent."
    }
   ]
  },

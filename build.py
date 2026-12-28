@@ -4,6 +4,7 @@ Content lives in ./content:
   site.json            site settings (tagline, links, beehiiv subscribe form)
   editions.json        list of weekly editions (newest first)
   editions/<slug>.html body of each edition
+  stories.json         stories that run over several editions (links between topics)
   in-depth.json        list of In Depth pieces (newest first)
   in-depth/<slug>.html body of each piece
 Static files in ./static are copied as they are.
@@ -21,6 +22,7 @@ OUT = os.path.join(ROOT, 'public')
 site = json.load(open(os.path.join(C, 'site.json')))
 editions = json.load(open(os.path.join(C, 'editions.json')))
 pieces = json.load(open(os.path.join(C, 'in-depth.json')))
+stories = json.load(open(os.path.join(C, 'stories.json')))
 editions.sort(key=lambda e: e['date'], reverse=True)
 pieces.sort(key=lambda p: p['date'], reverse=True)
 URL = site['url']
@@ -368,6 +370,115 @@ def piece_photo(p):
     return p.get('photo') or f'/covers/{p.get("edition", "")}.jpg'
 
 
+# ---------- stories: links between the same topic in different editions ----------
+def plain(s):
+    s = html.unescape(re.sub(r'<[^>]+>', '', s)).replace('\u2019', "'").replace('\u2018', "'")
+    return re.sub(r'\s+', ' ', s).strip()
+
+
+def anchor(s):
+    return re.sub(r'[^a-z0-9]+', '-', plain(s).lower().replace("'", '')).strip('-')[:60].strip('-')
+
+
+TOPIC_RE = r'<h3>(?!\s*(?:<strong>)?\s*our take)(.*?)</h3>|<li>(?=<p>\s*<strong>)(.*?)</li>'
+
+
+def topics_in(body):
+    """Every topic of an edition: its headline (or, in Other news, its bold opening), its anchor and its place."""
+    out, seen = [], set()
+    for m in re.finditer(TOPIC_RE, body, re.S | re.I):
+        is_li = m.group(1) is None
+        label = plain(m.group(1) if not is_li else re.search(r'<strong>(.*?)</strong>', m.group(2), re.S).group(1)).rstrip('. ')
+        a = anchor(label) or 'topic'
+        if a[0].isdigit():
+            a = 'n-' + a
+        while a in seen:
+            a += '-2'
+        seen.add(a)
+        out.append({'label': label, 'anchor': a, 'li': is_li, 'start': m.start(), 'end': m.end()})
+    return out
+
+
+def link_stories():
+    """Resolve content/stories.json: find each topic in its edition. Stops the build when one is not found,
+    so a link on the site can never point to nothing."""
+    found = {e['slug']: topics_in(body_of('editions', e['slug'])) for e in editions}
+    by_topic = {}
+    for s in stories:
+        for it in s['items']:
+            want, li = it['find'], it['find'].startswith('li:')
+            key = plain(want[3:] if li else want).lower()
+            hits = [t for t in found[it['edition']] if t['li'] == li and t['label'].lower().startswith(key)]
+            if len(hits) != 1:
+                raise SystemExit(f"stories.json: '{want}' matches {len(hits)} topics in {it['edition']}")
+            it['topic'] = hits[0]
+            by_topic.setdefault((it['edition'], hits[0]['anchor']), []).append(s)
+    return found, by_topic
+
+
+FOUND, BY_TOPIC = link_stories()
+EDITION = {e['slug']: e for e in editions}
+
+
+def story_box(slug, topic, limit):
+    """'Follow this story': the same story in other editions, newest first."""
+    groups = ''
+    shown = set()
+    threads = BY_TOPIC.get((slug, topic['anchor']), [])
+    for s in threads:
+        items = sorted(s['items'], key=lambda i: EDITION[i['edition']]['date'])
+        here = next(i for i, it in enumerate(items) if it['edition'] == slug and it['topic']['anchor'] == topic['anchor'])
+        near = [(abs(i - here), i, it) for i, it in enumerate(items)
+                if it['edition'] != slug and (it['edition'], it['topic']['anchor']) not in shown]
+        near = [(i, it) for _, i, it in sorted(near, key=lambda x: (x[0], -x[1]))[:limit if len(threads) == 1 else 3]]
+        if not near:
+            continue
+        rows = ''
+        for i, it in sorted(near, key=lambda x: -x[0]):
+            e = EDITION[it['edition']]
+            shown.add((it['edition'], it['topic']['anchor']))
+            rows += (f'<li><a href="/p/{e["slug"]}#{it["topic"]["anchor"]}">{esc(it["line"], quote=False)}</a>'
+                     f'<span class="when">{short_date(e["date"])} · {esc(e["title"])}</span></li>')
+        groups += f'<p class="story">{esc(s["name"], quote=False)}</p><ul>{rows}</ul>'
+    return f'<aside class="follow" aria-label="Follow this story"><p class="f-label">Follow this story</p>{groups}</aside>' if groups else ''
+
+
+def with_links(slug):
+    """An edition's body with an anchor on every topic, the contents list linked to them,
+    and a 'Follow this story' box after each topic that runs over several editions."""
+    body = body_of('editions', slug)
+    tops = FOUND[slug]
+    out, pos = '', 0
+    for n, t in enumerate(tops):
+        out += body[pos:t['start']]
+        piece = body[t['start']:t['end']]
+        box = story_box(slug, t, 4)
+        if t['li']:
+            out += piece.replace('<li>', f'<li id="{t["anchor"]}">', 1)[:-5] + box + '</li>'
+            pos = t['end']
+            continue
+        out += piece.replace('<h3>', f'<h3 id="{t["anchor"]}">', 1)
+        # the topic ends where the next topic or the next section begins
+        stop = min([x for x in (body.find('<h2 class="band"', t['end']),
+                                body.rfind('<div class="item">', t['end'], tops[n + 1]['start']) if n + 1 < len(tops) else -1)
+                    if x > -1] or [len(body)])
+        out += body[t['end']:stop] + (box + '\n' if box else '')
+        pos = stop
+    out += body[pos:]
+    # contents list: link each line to its topic
+    m = re.search(r'id="in-this-edition".*?</ul>', out, re.S | re.I)
+    if m:
+        def line(p):
+            text = plain(p.group(1)).lower()
+            for t in tops:
+                lab = t['label'].lower()
+                if not t['li'] and (text == lab or text.rstrip('.') == lab.rstrip('.') or text.startswith(lab + ':')):
+                    return f'<p><a href="#{t["anchor"]}">{p.group(1)}</a></p>'
+            return p.group(0)
+        out = out[:m.start()] + re.sub(r'<p>((?:(?!<a |</p>).)*)</p>', line, m.group(0), flags=re.S) + out[m.end():]
+    return out
+
+
 # ---------- home ----------
 def home():
     latest, rest = editions[0], editions[1:]
@@ -502,7 +613,7 @@ def edition_pages():
   </header>
   <figure class="post-cover"><img src="/covers/{e['slug']}.jpg" alt="{esc(e['title'])}" width="1200" height="630"></figure>
   <div class="body">
-{fill_alts(body_of('editions', e['slug']), e['title'])}
+{fill_alts(with_links(e['slug']), e['title'])}
   </div>
   <aside class="sub-box"><h2>Get it every week</h2><p>{esc(site['tagline'])} By email.</p>{subscribe_widget()}</aside>
   {nav}

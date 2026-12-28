@@ -1,0 +1,517 @@
+[
+ {
+  "name": "Money the State cannot spend",
+  "items": [
+   {
+    "edition": "money-on-paper",
+    "find": "The IMF's message",
+    "line": "The IMF says red tape is slowing the budget: 20.3% of donor-funded investment spent."
+   },
+   {
+    "edition": "the-signals",
+    "find": "The budget arrives",
+    "line": "The World Bank launches a review to unblock 21 ongoing projects."
+   },
+   {
+    "edition": "green-light-red-ink",
+    "find": "3.5%",
+    "line": "Ministries ask for 724 projects; the State can cover about 3.5% of the cost."
+   },
+   {
+    "edition": "the-delivery-gap",
+    "find": "17%",
+    "line": "The State has used 17% of the investment it planned to fund itself."
+   }
+  ]
+ },
+ {
+  "name": "The attack on the tax system",
+  "items": [
+   {
+    "edition": "single-points-of-failure",
+    "find": "The State goes offline",
+    "line": "The tax platforms go down, and the 15 December deadlines are postponed."
+   },
+   {
+    "edition": "the-delivery-gap",
+    "find": "The tax clock restarts",
+    "line": "e-Hetra is back, and everything is due by 30 December."
+   }
+  ]
+ },
+ {
+  "name": "Roads and ports",
+  "items": [
+   {
+    "edition": "the-signals",
+    "find": "The budget arrives",
+    "line": "Money for roads, water and power lines is approved, but slow to reach the ground."
+   },
+   {
+    "edition": "paying-for-the-reset",
+    "find": "Japan doubles down",
+    "line": "Japan lends another $274 million to extend the port of Toamasina."
+   },
+   {
+    "edition": "single-points-of-failure",
+    "find": "Toamasina tightens",
+    "line": "A new export scanner, and a shared digital platform for the port."
+   },
+   {
+    "edition": "the-delivery-gap",
+    "find": "$185 million for one road",
+    "line": "The World Bank funds 338 km of the RN13, from Ihosy to Manabo."
+   }
+  ]
+ },
+ {
+  "name": "The mining promises",
+  "items": [
+   {
+    "edition": "money-on-paper",
+    "find": "Ampasindava gets its permit",
+    "line": "A rare-earth project in the north-west gets its mining permit."
+   },
+   {
+    "edition": "paid-at-the-pump",
+    "find": "$400 million and 36,000 jobs",
+    "line": "Nearly $400 million of new mining investment is announced, but not yet spent."
+   },
+   {
+    "edition": "paying-for-the-reset",
+    "find": "A mining contract in the file",
+    "line": "The Base Toliara contract enters the case against Rajoelina."
+   },
+   {
+    "edition": "the-delivery-gap",
+    "find": "Ten billion dollars",
+    "line": "A $10 billion industrial park near Toliara, resting on a memorandum."
+   },
+   {
+    "edition": "the-delivery-gap",
+    "find": "Uranium later",
+    "line": "OMNIS plans new uranium exploration in Manja and near Morondava."
+   }
+  ]
+ },
+ {
+  "name": "The dispute at QMM",
+  "items": [
+   {
+    "edition": "now-comes-the-bill",
+    "find": "li:QMM",
+    "line": "The mine stops for ten days after residents block its road."
+   },
+   {
+    "edition": "single-points-of-failure",
+    "find": "49.2%",
+    "line": "Almost half of export income comes from extractive industries."
+   },
+   {
+    "edition": "single-points-of-failure",
+    "find": "One road, one mine",
+    "line": "A second stoppage in four months, over $4 million a year."
+   },
+   {
+    "edition": "the-delivery-gap",
+    "find": "The road is open",
+    "line": "The blockade ends after 12 days, but production has not restarted."
+   }
+  ]
+ },
+ {
+  "name": "Fuel prices and the diesel tax",
+  "items": [
+   {
+    "edition": "now-comes-the-bill",
+    "find": "li:The state now buys",
+    "line": "A state agency can now import diesel directly for Jirama."
+   },
+   {
+    "edition": "the-signals",
+    "find": "Three prices",
+    "line": "Power, fuel and the ariary: three price decisions in the same months."
+   },
+   {
+    "edition": "paid-at-the-pump",
+    "find": "Ar 503",
+    "line": "The draft 2027 budget more than doubles the tax on diesel."
+   },
+   {
+    "edition": "all-due-in-january",
+    "find": "Fuel is the price",
+    "line": "Fuel becomes the sticking point in the IMF review."
+   },
+   {
+    "edition": "paying-for-the-reset",
+    "find": "+121%",
+    "line": "The Assembly passes the diesel tax, from Ar 228 to Ar 503 a litre."
+   },
+   {
+    "edition": "the-delivery-gap",
+    "find": "Uranium later",
+    "line": "The State wants new fuel storage in Toamasina."
+   }
+  ]
+ },
+ {
+  "name": "Who will produce Madagascar's power",
+  "items": [
+   {
+    "edition": "now-comes-the-bill",
+    "find": "JIRAMA:",
+    "line": "Fewer power cuts in the capital, but a bigger loss on every kilowatt-hour."
+   },
+   {
+    "edition": "the-signals",
+    "find": "Ar 430",
+    "line": "What Jirama loses on each kilowatt-hour it sells."
+   },
+   {
+    "edition": "power-by-decree",
+    "find": "Toamasina gets its plant back",
+    "line": "The State requisitions a plant that delivered 14 of its 32 MW."
+   },
+   {
+    "edition": "waiting-for-the-cheque",
+    "find": "Sun by day",
+    "line": "49 Jirama thermal plants are to become part solar."
+   },
+   {
+    "edition": "single-points-of-failure",
+    "find": "Volobe",
+    "line": "The 127 MW Volobe dam still needs €50 to 100 million."
+   },
+   {
+    "edition": "the-delivery-gap",
+    "find": "Ten billion dollars",
+    "line": "A 2,500 MW coal plant is promised, three times the country's capacity."
+   }
+  ]
+ },
+ {
+  "name": "Farm exports and their buyers",
+  "items": [
+   {
+    "edition": "strength-on-borrowed-terms",
+    "find": "Vanilla",
+    "line": "Vanilla's price controls loosen again, with stocks already high."
+   },
+   {
+    "edition": "now-comes-the-bill",
+    "find": "The state becomes vanilla",
+    "line": "The floor price returns, and the State plans to buy unsold vanilla."
+   },
+   {
+    "edition": "paid-at-the-pump",
+    "find": "Vanilla and lychee",
+    "line": "More licensed exporters, but the same few buyers abroad."
+   },
+   {
+    "edition": "all-due-in-january",
+    "find": "Most of the lychee season",
+    "line": "Two ships are due to carry most of the lychee crop to Europe."
+   },
+   {
+    "edition": "all-due-in-january",
+    "find": "Vanilla: 141 or 300",
+    "line": "Two official counts of vanilla exporters that do not match."
+   },
+   {
+    "edition": "counting-to-123",
+    "find": "Scarce fruit",
+    "line": "A smaller lychee harvest lifts the price paid to farmers."
+   },
+   {
+    "edition": "the-delivery-gap",
+    "find": "Europe asks where the cocoa grew",
+    "line": "The EU's deforestation rule reaches cocoa, coffee and wood."
+   }
+  ]
+ },
+ {
+  "name": "Telecoms and the digital economy",
+  "items": [
+   {
+    "edition": "the-signals",
+    "find": "li:A 250,000-job",
+    "line": "The GSMA says digital farm services could create 250,000 jobs."
+   },
+   {
+    "edition": "waiting-for-the-cheque",
+    "find": "li:The digital law",
+    "line": "The Council of Ministers approves a new bill on electronic communications."
+   },
+   {
+    "edition": "the-delivery-gap",
+    "find": "li:Calls between networks",
+    "line": "The fee between operators falls, and ends on 1 July 2027."
+   }
+  ]
+ },
+ {
+  "name": "The IMF programme",
+  "items": [
+   {
+    "edition": "now-comes-the-bill",
+    "find": "The adjustment has started",
+    "line": "The IMF completes two reviews and releases about $155 million."
+   },
+   {
+    "edition": "money-on-paper",
+    "find": "The IMF's message",
+    "line": "The IMF asks the State to spend faster and tax better."
+   },
+   {
+    "edition": "all-due-in-january",
+    "find": "Fuel is the price",
+    "line": "The fifth review opens, with fuel as the sticking point."
+   },
+   {
+    "edition": "counting-to-123",
+    "find": "The IMF leaves",
+    "line": "The mission leaves Antananarivo without an agreement."
+   },
+   {
+    "edition": "waiting-for-the-cheque",
+    "find": "$104 million",
+    "line": "The payment due on 30 November does not come."
+   },
+   {
+    "edition": "paying-for-the-reset",
+    "find": "+121%",
+    "line": "The diesel tax passes: one of the commitments made to the IMF."
+   }
+  ]
+ },
+ {
+  "name": "The 2027 budget",
+  "items": [
+   {
+    "edition": "green-light-red-ink",
+    "find": "The 2027 budget makes",
+    "line": "The draft bets on 5.1% growth and leaves a gap of Ar 4,282 billion."
+   },
+   {
+    "edition": "power-by-decree",
+    "find": "The budget bets on 5.1%",
+    "line": "The central bank puts 2026 growth at 3.5%, below the government's figure."
+   },
+   {
+    "edition": "paid-at-the-pump",
+    "find": "A budget that taxes",
+    "line": "Higher duties on phones and soap, and a higher minimum salary tax."
+   },
+   {
+    "edition": "all-due-in-january",
+    "find": "9.8%",
+    "line": "Tax revenue fell to 9.8% of GDP in 2025; the budget aims for 12%."
+   },
+   {
+    "edition": "paying-for-the-reset",
+    "find": "Savers win",
+    "line": "MPs make 22 changes: savers pay less, imported motorbikes more."
+   }
+  ]
+ },
+ {
+  "name": "The ariary",
+  "items": [
+   {
+    "edition": "strength-on-borrowed-terms",
+    "find": "+8.9%",
+    "line": "The ariary's surprising rise against the dollar, and its cost."
+   },
+   {
+    "edition": "now-comes-the-bill",
+    "find": "4.514",
+    "line": "The dollar takes back most of what the ariary had gained."
+   },
+   {
+    "edition": "money-on-paper",
+    "find": "Ar 5.009",
+    "line": "The euro passes Ar 5,000 for the first time since February."
+   },
+   {
+    "edition": "the-signals",
+    "find": "The dollar now costs",
+    "line": "The dollar is 10% dearer than in March."
+   },
+   {
+    "edition": "the-signals",
+    "find": "Exports won't rescue",
+    "line": "Why this season's exports will not lift the ariary."
+   },
+   {
+    "edition": "power-by-decree",
+    "find": "A calm ariary",
+    "line": "A flat week hides a wider trade deficit."
+   },
+   {
+    "edition": "counting-to-123",
+    "find": "+10.0%",
+    "line": "The dollar costs Ar 417 more than in late March."
+   },
+   {
+    "edition": "waiting-for-the-cheque",
+    "find": "A dearer dollar",
+    "line": "The dollar rises again, while the euro slips."
+   },
+   {
+    "edition": "paying-for-the-reset",
+    "find": "A calm ariary",
+    "line": "A calm week, with nickel at $15,240 a tonne."
+   },
+   {
+    "edition": "single-points-of-failure",
+    "find": "A firmer ariary",
+    "line": "A second calm week, with nickel below $15,000."
+   }
+  ]
+ },
+ {
+  "name": "Prices and the cost of living",
+  "items": [
+   {
+    "edition": "now-comes-the-bill",
+    "find": "The adjustment has started",
+    "line": "Inflation reaches 8.6%, and the central bank raises its rate."
+   },
+   {
+    "edition": "power-by-decree",
+    "find": "9.3%",
+    "line": "The central bank holds its rate and expects 9.3% inflation in December."
+   },
+   {
+    "edition": "waiting-for-the-cheque",
+    "find": "Cheap rice",
+    "line": "Rice stays flat, but food prices could rise by 10.4%."
+   }
+  ]
+ },
+ {
+  "name": "Ambatovy and nickel",
+  "items": [
+   {
+    "edition": "strength-on-borrowed-terms",
+    "find": "Madagascar reopens its mines",
+    "line": "Ambatovy restarts after the cyclone, while Sumitomo leaves."
+   },
+   {
+    "edition": "now-comes-the-bill",
+    "find": "Ambatovy:",
+    "line": "New owners take over the country's largest mine."
+   },
+   {
+    "edition": "money-on-paper",
+    "find": "Nickel is weak",
+    "line": "Weak nickel and cheap vanilla: two bad signs for export income."
+   },
+   {
+    "edition": "power-by-decree",
+    "find": "Nickel jumps 7%",
+    "line": "Nickel rises on hopes of cuts in Indonesia, not on demand."
+   },
+   {
+    "edition": "all-due-in-january",
+    "find": "Korea's moment",
+    "line": "Korea's state agency is one of the two owners left at Ambatovy."
+   },
+   {
+    "edition": "single-points-of-failure",
+    "find": "A firmer ariary",
+    "line": "Nickel falls below $15,000 as the new majority owner takes over."
+   }
+  ]
+ },
+ {
+  "name": "The referendum and the 2027 vote",
+  "items": [
+   {
+    "edition": "now-comes-the-bill",
+    "find": "A vote date is set",
+    "line": "A first vote is announced for July 2027."
+   },
+   {
+    "edition": "power-by-decree",
+    "find": "Referendum first",
+    "line": "The court sets the bar: three quarters of the Assembly."
+   },
+   {
+    "edition": "paid-at-the-pump",
+    "find": "Ivato sets the rules",
+    "line": "The rules are agreed, but the calendar no longer adds up."
+   },
+   {
+    "edition": "all-due-in-january",
+    "find": "The money is there",
+    "line": "The vote is funded, but the voter roll will not be ready."
+   },
+   {
+    "edition": "counting-to-123",
+    "find": "Counting to 123",
+    "line": "The Assembly removes its president in a night vote."
+   },
+   {
+    "edition": "single-points-of-failure",
+    "find": "Paris comes back",
+    "line": "The two presidents already sound like a campaign, with no date set."
+   }
+  ]
+ },
+ {
+  "name": "The cases against the former government",
+  "items": [
+   {
+    "edition": "the-signals",
+    "find": "The anti-corruption year",
+    "line": "The anti-corruption court suspends the biggest files."
+   },
+   {
+    "edition": "green-light-red-ink",
+    "find": "The court says yes",
+    "line": "The constitutional court clears the way to try Rajoelina."
+   },
+   {
+    "edition": "waiting-for-the-cheque",
+    "find": "The bill for the old regime",
+    "line": "An inquiry finds grounds to seek Rajoelina's impeachment."
+   },
+   {
+    "edition": "paying-for-the-reset",
+    "find": "A mining contract in the file",
+    "line": "MPs vote to send Rajoelina before the High Court of Justice."
+   }
+  ]
+ },
+ {
+  "name": "Madagascar and its partners",
+  "items": [
+   {
+    "edition": "green-light-red-ink",
+    "find": "Signed in Moscow",
+    "line": "The President comes home from Moscow with signed agreements."
+   },
+   {
+    "edition": "power-by-decree",
+    "find": "After Moscow",
+    "line": "The US military's Africa command visits Antananarivo."
+   },
+   {
+    "edition": "all-due-in-january",
+    "find": "A logistics pact",
+    "line": "Madagascar signs a logistics agreement with the US military."
+   },
+   {
+    "edition": "counting-to-123",
+    "find": "Three visitors",
+    "line": "Three foreign delegations in one week, Korea and France among them."
+   },
+   {
+    "edition": "single-points-of-failure",
+    "find": "Paris comes back",
+    "line": "A French minister visits, with roads, funding and drones."
+   }
+  ]
+ }
+]

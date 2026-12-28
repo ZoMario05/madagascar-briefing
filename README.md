@@ -17,6 +17,14 @@ The weekly email is still sent from beehiiv; this site holds the archive and the
 1. Add the cover as `static/covers/<slug>.jpg` and photos under `static/images/<slug>/`.
 2. Add `content/editions/<slug>.html` (same structure as the others: `h2.band` section headers, `div.item`, `div.take`).
 3. Add an entry at the top of `content/editions.json`.
-4. Push. The site updates in about a minute.
+4. Link its topics to earlier ones in `content/stories.json` (see below).
+5. Push. The site updates in about a minute.
+
+## Stories: links between editions
+
+`content/stories.json` lists the stories that run over several editions. Each item gives the edition, the start of the
+topic's headline (`find`; write `li:` first for an Other news item) and one short sentence. The build then shows a
+"Follow this story" box under the topic in every edition of that story, so older editions point forward too.
+The build stops if a headline is not found.
 
 Topics used for the filters: `macro`, `politics`, `energy`, `currency-trade`, `commodities`.

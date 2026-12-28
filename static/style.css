@@ -207,14 +207,14 @@ table.board td p{margin:0}
 
 /* follow this story: links to the same topic in other editions */
 .body h3[id],.body li[id]{scroll-margin-top:20px}
-.follow{margin:0 0 26px;padding:14px 0 4px;border-top:1px solid var(--gold);border-bottom:1px solid var(--line);font-size:15px;line-height:1.45}
+.follow{margin:0 0 26px;padding:14px 0 4px;border-top:1px solid var(--gold);border-bottom:1px solid var(--line);font-size:17px;line-height:1.45}
 .body .follow p{margin:0}
 .body .follow .f-label{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-dark)}
-.body .follow .story{font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.25;color:var(--ink);margin:4px 0 8px}
+.body .follow .story{font-family:var(--serif);font-size:23px;font-weight:600;line-height:1.25;color:var(--ink);margin:4px 0 8px}
 .body .follow ul{list-style:none;margin:0 0 12px;padding:0}
 .body .follow li{padding:7px 0;border-top:1px solid var(--line)}
 .body .follow li:first-child{border-top:0;padding-top:0}
 .follow li a{font-weight:500;text-underline-offset:3px;text-decoration-color:var(--gold)}
-.follow .when{display:block;font-size:13px;color:var(--muted)}
+.follow .when{display:block;font-size:14px;margin-top:2px;color:var(--muted)}
 .body li .follow{margin:10px 0 18px}
 #in-this-edition+.item a{text-decoration-color:var(--line);text-underline-offset:3px}

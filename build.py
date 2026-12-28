@@ -430,7 +430,7 @@ def story_box(slug, topic, limit):
         here = next(i for i, it in enumerate(items) if it['edition'] == slug and it['topic']['anchor'] == topic['anchor'])
         near = [(abs(i - here), i, it) for i, it in enumerate(items)
                 if it['edition'] != slug and (it['edition'], it['topic']['anchor']) not in shown]
-        near = [(i, it) for _, i, it in sorted(near, key=lambda x: (x[0], -x[1]))[:limit if len(threads) == 1 else 3]]
+        near = [(i, it) for _, i, it in sorted(near, key=lambda x: (x[0], -x[1]))[:limit]]
         if not near:
             continue
         rows = ''

@@ -22,7 +22,9 @@ The weekly email is still sent from beehiiv; this site holds the archive and the
 
 ## Stories: links between editions
 
-`content/stories.json` lists the stories that run over several editions. Each item gives the edition, the start of the
+`content/stories.json` lists the stories that run over several editions. **Only the same story, moving forward**
+(QMM's road is blocked, then it opens), never a similar subject: the topic pages do that. When a topic has no real
+before or after, leave it out; it can be added later. Each item gives the edition, the start of the
 topic's headline (`find`; write `li:` first for an Other news item) and one short sentence. The build then shows a
 "Follow this story" box under the topic in every edition of that story, so older editions point forward too.
 The build stops if a headline is not found.

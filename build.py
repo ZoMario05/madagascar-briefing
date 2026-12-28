@@ -530,8 +530,8 @@ def home():
 <section class="band-hero">
   <div class="wrap">
     <div class="intro"><h1>{esc(site['name'])}</h1><p>{esc(site['tagline'])}</p>
-      <p class="intro-more">Every week we explain what moved Madagascar's economy: the IMF programme, the budget, the ariary, energy, commodities and politics. Each story comes with our take and what to watch next.</p></div>
-    <div class="sub">{subscribe_widget()}</div>
+      <p class="intro-more">We analyse the forces shaping Madagascar's economy: public finance, debt, the ariary, energy, commodities and policy. Through our weekly Briefing and local research, we explain what is changing, why it matters and what to watch next.</p></div>
+    <div class="sub"><p class="sub-lead">Get the weekly Briefing by email.</p>{subscribe_widget()}</div>
   </div>
 </section>
 <main class="home wrap">
@@ -566,9 +566,9 @@ document.querySelectorAll('.chip').forEach(function(c){{c.addEventListener('clic
                   "name": site['name'], "url": URL + '/', "inLanguage": "en",
                   "publisher": {"@id": f"{URL}/#organization"}}
     write('index.html', page(site['name'], body, path='/', active='home',
-                             seo_title=f"{site['name']}: economy, policy and markets, weekly",
-                             description=("Weekly analysis of Madagascar's economy, policy and markets: the IMF programme, "
-                                          "the ariary, the budget, energy and commodities, and what to watch next."),
+                             seo_title=f"{site['name']}: economic research and intelligence",
+                             description=("Independent economic research and intelligence on Madagascar: public finance, debt, "
+                                          "the ariary, energy and commodities. Weekly analysis and local research."),
                              extra_head=ld_script(ORG_LD) + '\n' + ld_script(website_ld)))
 
 
@@ -615,7 +615,7 @@ def edition_pages():
   <div class="body">
 {fill_alts(with_links(e['slug']), e['title'])}
   </div>
-  <aside class="sub-box"><h2>Get it every week</h2><p>{esc(site['tagline'])} By email.</p>{subscribe_widget()}</aside>
+  <aside class="sub-box"><h2>Get it every week</h2><p>{esc(site['newsletter_tagline'])} By email.</p>{subscribe_widget()}</aside>
   {nav}
   {rel}
 </article>'''
@@ -663,7 +663,7 @@ def indepth_pages():
 </header>
 <article class="article">
 {fill_alts(body_of('in-depth', p['slug']), p['title'])}
-<aside class="sub-box" style="font-family:var(--sans);font-size:16px"><h2>Every week, by email</h2><p>{esc(site['tagline'])}</p>{subscribe_widget()}</aside>
+<aside class="sub-box" style="font-family:var(--sans);font-size:16px"><h2>Every week, by email</h2><p>{esc(site['newsletter_tagline'])}</p>{subscribe_widget()}</aside>
 </article>'''
         piece_ld = {"@context": "https://schema.org", "@type": "Article", "headline": p['title'],
                     "description": p['dek'], "datePublished": p['date'], "dateModified": p.get('updated', p['date']),
@@ -759,7 +759,7 @@ def feeds():
 <pubDate>{format_datetime(d)}</pubDate><description>{esc(p['dek'])}</description></item>''')
     write('feed.xml', f'''<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>
-<title>{esc(site['name'])}</title><link>{URL}/</link><description>{esc(site['tagline'])}</description>
+<title>{esc(site['name'])}</title><link>{URL}/</link><description>{esc(site['newsletter_tagline'])}</description>
 <language>en</language><lastBuildDate>{now}</lastBuildDate>
 {''.join(items)}
 </channel></rss>
